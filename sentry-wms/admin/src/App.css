@@ -307,6 +307,18 @@
 
   --radius: 6px;
   --radius-lg: 8px;
+  --radius-sm: 4px;
+
+  /* The ring antd draws around a focused control. Repeated here so a
+     hand-written .form-input and an <Input> look the same when tabbed
+     to; the alpha matches antd's controlOutline. */
+  --focus-ring: 0 0 0 2px rgba(142, 39, 21, 0.12);
+  /* antd's control height and line-height for the middle / small sizes.
+     Hand-written controls sit in the same rows as antd ones, so they
+     have to agree on height or every toolbar looks ragged. */
+  --control-h: 32px;
+  --control-h-sm: 24px;
+  --control-line: 1.5714;
 }
 
 body {
@@ -691,26 +703,55 @@ a {
   border-bottom-color: var(--accent);
 }
 
-/* ── Buttons ──────────────────────────────────── */
+/* ── Buttons ──────────────────────────────── */
+
+/* These match antd's Button rather than approximating it: the same 32px
+   height, the same 4px/15px padding, the same 14px text. Pages render
+   .btn next to <Button> constantly -- the CSV export beside a page's own
+   toolbar, a page's Save beside a dialog's chrome -- and a two-pixel
+   disagreement in height reads as sloppiness. */
 
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  font-size: 13px;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--control-h);
+  padding: 4px 15px;
+  font-size: 14px;
+  line-height: var(--control-line);
   font-family: var(--sans);
-  font-weight: 500;
+  font-weight: 600;
   border-radius: var(--radius);
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
   border: 1px solid var(--border-dark);
   background: var(--white);
   color: var(--text);
 }
 
-.btn:hover {
+/* antd's default button answers a hover by turning its border and label
+   the primary colour, not by shading its background. */
+.btn:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+/* There was no disabled rule at all before, so a button the page had
+   disabled looked exactly like one that worked -- the operator only
+   found out by clicking it. */
+.btn:disabled {
+  color: var(--text-tertiary);
+  border-color: var(--border);
   background: var(--surface);
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -719,9 +760,10 @@ a {
   border-color: var(--accent);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
+  color: var(--cream);
 }
 
 .btn-danger {
@@ -729,13 +771,17 @@ a {
   border-color: var(--danger);
 }
 
-.btn-danger:hover {
+.btn-danger:hover:not(:disabled) {
+  color: var(--danger);
   background: var(--danger-bg);
+  border-color: var(--danger);
 }
 
 .btn-sm {
-  padding: 4px 10px;
-  font-size: 12px;
+  min-height: var(--control-h-sm);
+  padding: 0 7px;
+  font-size: 14px;
+  border-radius: var(--radius-sm);
 }
 
 /* ── Data Table ───────────────────────────────── */
@@ -803,36 +849,12 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
   padding: 10px 12px;
   border-top: 1px solid var(--border);
   font-size: 12px;
   color: var(--text-secondary);
-}
-
-.pagination-buttons {
-  display: flex;
-  gap: 4px;
-}
-
-.pagination-btn {
-  padding: 4px 10px;
-  font-size: 12px;
-  font-family: var(--sans);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--white);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-
-.pagination-btn:hover:not(:disabled) {
-  background: var(--surface);
-  color: var(--text);
-}
-
-.pagination-btn:disabled {
-  opacity: 0.4;
-  cursor: default;
 }
 
 /* ── Status Tags ──────────────────────────────── */
@@ -997,7 +1019,7 @@ a {
   border-top: 1px solid var(--border);
 }
 
-/* ── Forms ────────────────────────────────────── */
+/* ── Forms ───────────────────────────────── */
 
 .form-group {
   margin-bottom: 14px;
@@ -1011,37 +1033,62 @@ a {
   margin-bottom: 4px;
 }
 
-.form-input {
-  width: 100%;
-  padding: 7px 10px;
-  font-size: 13px;
-  font-family: var(--sans);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--white);
-  color: var(--text);
-  outline: none;
-  transition: border-color 0.15s;
-}
-
-.form-input:focus {
-  border-color: var(--accent);
-}
-
+/* Sized against antd's Input: same height, same 11px side padding, same
+   14px text, and the darker border antd uses for controls rather than
+   the lighter one that separates table rows. A dialog now mixes both --
+   antd draws the chrome, the page draws the fields -- so they have to
+   agree. */
+.form-input,
 .form-select {
   width: 100%;
-  padding: 7px 10px;
-  font-size: 13px;
+  min-height: var(--control-h);
+  padding: 4px 11px;
+  font-size: 14px;
+  line-height: var(--control-line);
   font-family: var(--sans);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-dark);
   border-radius: var(--radius);
   background: var(--white);
   color: var(--text);
   outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+.form-input:focus,
 .form-select:focus {
   border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.form-input::placeholder {
+  color: var(--text-tertiary);
+}
+
+.form-input:disabled,
+.form-select:disabled {
+  background: var(--surface);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+/* A native <select> arrow is drawn by the operating system and looks
+   nothing like the chevron antd's Select uses, which is glaring when a
+   filter bar holds one of each. Hiding it and painting our own closes
+   that gap; the chevron is inline so there is nothing to fetch.
+
+   Twenty-five dropdowns across the pages are written as
+   `<select className="form-input">` rather than `form-select`, so they
+   are matched here too -- otherwise a third of the app's dropdowns would
+   keep the operating system's arrow while the rest changed. */
+.form-select,
+select.form-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%23a89a88' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 12px 12px;
 }
 
 .form-row {

@@ -48,6 +48,13 @@ export const antdTheme = {
     colorText: BRAND.text,
     colorTextSecondary: BRAND.textSecondary,
     colorTextTertiary: BRAND.textTertiary,
+    // Pinned rather than left to antd's derivation, which works from the
+    // base palette this theme has already overridden. They are the same
+    // values App.css gives a disabled .btn, so a greyed-out <Button> and
+    // a greyed-out .btn look alike -- and a disabled control is visibly
+    // disabled before anyone clicks it.
+    colorTextDisabled: BRAND.textTertiary,
+    colorBgContainerDisabled: BRAND.surface,
     colorBorder: BRAND.borderDark,
     colorBorderSecondary: BRAND.border,
     colorBgBase: BRAND.white,
