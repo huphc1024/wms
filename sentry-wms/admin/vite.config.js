@@ -18,5 +18,11 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
+    // Rendering a page now pulls in Ant Design, and vitest runs test files
+    // in parallel workers on a machine that is also compiling them. A test
+    // that takes under a second on its own can cross the 5s default purely
+    // through CPU contention, which showed up as two tests failing at
+    // random. The assertions are unchanged; only the patience is.
+    testTimeout: 20000,
   }
 })

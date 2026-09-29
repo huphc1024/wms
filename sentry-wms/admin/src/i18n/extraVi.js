@@ -4,6 +4,17 @@
  * without rewriting every page.
  */
 export const extraVi = {
+  // Vendors (migrated to Ant Design): strings the old markup never
+  // had, plus the field labels that were still falling through to
+  // English on that screen.
+  'Vendor name is required': 'Vui lòng nhập tên nhà cung cấp',
+  'Contact': 'Người liên hệ',
+  'Vendor Name': 'Tên nhà cung cấp',
+  'Billing Address': 'Địa chỉ xuất hóa đơn',
+  'Remit-To Address': 'Địa chỉ nhận thanh toán',
+  'Tax ID': 'Mã số thuế',
+  'Payment Terms': 'Điều khoản thanh toán',
+  'Search by name, contact, email': 'Tìm theo tên, người liên hệ, email',
   // Manual order entry (New purchase order / New sales order modals)
   'New purchase order': 'Tạo đơn mua hàng',
   'New sales order': 'Tạo đơn bán hàng',

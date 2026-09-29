@@ -76,8 +76,34 @@ export function LocaleProvider({ children }) {
   );
 }
 
+/**
+ * What `useLocale` returns when a component renders outside the provider.
+ *
+ * No provider means no localization, so nothing is translated: `tx` hands
+ * back the English source string it was given and `t` resolves against the
+ * English table. The app always mounts LocaleProvider at the root, so this
+ * only shows up when a single component is rendered on its own -- which is
+ * how the tests render DataTable, Modal, PageHeader and the pages built on
+ * them. Before this existed those renders threw, and eleven test files went
+ * red rather than assert anything.
+ */
+const NO_LOCALE = {
+  locale: 'en',
+  setLocale: () => {},
+  t: (key, fallbackOrVars, maybeVars) => {
+    let fallback = key;
+    let vars;
+    if (typeof fallbackOrVars === 'string') {
+      fallback = fallbackOrVars;
+      vars = maybeVars;
+    } else if (fallbackOrVars && typeof fallbackOrVars === 'object') {
+      vars = fallbackOrVars;
+    }
+    return interpolate(messages.en[key] ?? fallback, vars);
+  },
+  tx: (english) => english,
+};
+
 export function useLocale() {
-  const ctx = useContext(LocaleContext);
-  if (!ctx) throw new Error('useLocale must be used within LocaleProvider');
-  return ctx;
+  return useContext(LocaleContext) || NO_LOCALE;
 }
