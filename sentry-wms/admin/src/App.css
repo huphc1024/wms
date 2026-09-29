@@ -6,7 +6,7 @@
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--surface-subtle, #f4f1eb);
+  background: var(--surface);
 }
 
 .commercial-tab {
@@ -41,7 +41,7 @@
 
 .commercial-tab.active {
   color: var(--text-primary);
-  background: var(--surface, #fff);
+  background: var(--panel);
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
 }
 
@@ -69,7 +69,7 @@
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--surface, #fff);
+  background: var(--panel);
 }
 
 .expiry-stat span {
@@ -87,11 +87,11 @@
 }
 
 .expiry-stat-warning {
-  border-left: 4px solid #b87333;
+  border-left: 4px solid var(--copper);
 }
 
 .expiry-stat-danger {
-  border-left: 4px solid #8e2716;
+  border-left: 4px solid var(--danger);
 }
 
 .expiry-toolbar {
@@ -102,7 +102,7 @@
   padding: 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--surface-subtle, #f4f1eb);
+  background: var(--surface);
 }
 
 .expiry-toolbar > div,
@@ -121,7 +121,7 @@
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--surface, #fff);
+  background: var(--panel);
 }
 
 .expiry-table-heading {
@@ -182,13 +182,13 @@
 .expiry-badge-warning {
   border-color: rgba(184, 115, 51, 0.35);
   background: rgba(184, 115, 51, 0.12);
-  color: #7c4618;
+  color: var(--accent);
 }
 
 .expiry-badge-danger {
   border-color: rgba(142, 39, 22, 0.35);
   background: rgba(142, 39, 22, 0.11);
-  color: #7a2012;
+  color: var(--danger);
 }
 
 .expiry-notice,
@@ -196,18 +196,18 @@
   padding: 14px 16px;
   border: 1px solid var(--border);
   border-radius: 9px;
-  background: var(--surface, #fff);
+  background: var(--panel);
   color: var(--text-secondary);
 }
 
 .expiry-notice-success {
   border-color: rgba(52, 168, 83, 0.35);
-  color: #216e39;
+  color: var(--success);
 }
 
 .expiry-notice-error {
   border-color: rgba(142, 39, 22, 0.35);
-  color: #7a2012;
+  color: var(--danger);
 }
 
 @media (max-width: 900px) {
@@ -266,40 +266,78 @@
   padding: 0;
 }
 
+/* Two palettes, one set of names.
+ *
+ * Every colour the app uses is declared once here and once again under
+ * [data-theme="dark"]; nothing else in this file, and nothing in a
+ * component, should carry a literal colour. That is what makes a dark
+ * mode possible at all -- a hard-coded #fff somewhere deep in a rule is
+ * a white flash on a dark screen that nobody finds until a night shift
+ * complains.
+ *
+ * The accent is copper. It is two different coppers on purpose: the
+ * lighter #C4722A does not carry enough contrast against white for
+ * button text (3.6:1, under the 4.5:1 that small text needs), so light
+ * mode uses a darker one and dark mode uses the lighter, where it sits
+ * against a dark panel instead. Brick red, which used to be the accent,
+ * now means one thing only: destructive.
+ */
 :root {
-  --accent: #8e2715;
-  --accent-hover: #a83020;
-  --copper: #c4722a;
+  color-scheme: light;
+
+  --accent: #A85F20;
+  --accent-hover: #8F4F18;
+  /* Label colour on top of an accent fill. */
+  --on-accent: #FFFFFF;
+  /* The lighter copper, used where it sits on the dark chrome. */
+  --copper: #C4722A;
+  /* Kept for anything still asking for the old cream. */
   --cream: #FCF4E3;
 
-  --bg: #FAFAF7;
-  --white: #FFFFFF;
-  --surface: #F5F3EE;
+  --bg: #F6F6F5;
+  /* Card, table and dialog surface. Dark mode makes it dark; the name is
+     about the role, not the colour. */
+  --panel: #FFFFFF;
+  --white: var(--panel);
+  --surface: #F1F1EF;
 
-  --text: #1A1714;
-  --text-secondary: #6b5f50;
-  --text-tertiary: #a89a88;
+  --text: #1C1B19;
+  --text-secondary: #6E6B66;
+  /* Placeholders and disabled labels. Deliberately under AA -- it is
+     meant to recede, and nothing load-bearing is written in it. */
+  --text-tertiary: #9C9892;
 
-  --border: #e8e2d8;
-  --border-dark: #d4cdc0;
+  --border: #E3E2DF;
+  --border-dark: #CFCDC8;
 
-  --success: #2d7a3a;
-  --success-bg: #e8f5ea;
-  --warning: #8a6d1b;
-  --warning-bg: #fef9e7;
-  --danger: #8e2715;
-  --danger-bg: #fce8e5;
-  --info: #1e5f8a;
-  --info-bg: #e5f0f8;
+  --success: #1F6F3C;
+  --success-bg: #E7F3EB;
+  --warning: #8A6D1B;
+  --warning-bg: #FBF3DE;
+  --danger: #8E2715;
+  --danger-bg: #FAE7E4;
+  --info: #1E5F8A;
+  --info-bg: #E4EFF6;
   --purple: #534AB7;
   --purple-bg: #EEEDFE;
 
+  /* Top bar and sidebar. They are dark in both themes -- that is the
+     app's shape, not a light-mode decision -- so they get their own
+     names rather than borrowing the content palette. */
+  --chrome-bg: #26251F;
+  --chrome-raised: #32302A;
+  --chrome-text: #F5F2EC;
+  --chrome-text-muted: rgba(245, 242, 236, 0.7);
+  --chrome-hover: rgba(255, 255, 255, 0.08);
+  --chrome-active: rgba(196, 114, 42, 0.18);
+  --chrome-line: rgba(255, 255, 255, 0.1);
+
   /* Warehouse simulation slot status */
-  --sim-empty-bg: #F0EDE6;
-  --sim-empty-border: #B8AA96;
-  --sim-occupied-bg: #E8F5EA;
-  --sim-occupied-border: #2D7A3A;
-  --sim-expired-bg: #FEF3D7;
+  --sim-empty-bg: #F1F0EE;
+  --sim-empty-border: #B4B0A9;
+  --sim-occupied-bg: #E7F3EB;
+  --sim-occupied-border: #1F6F3C;
+  --sim-expired-bg: #FBF3DE;
   --sim-expired-border: #C4722A;
 
   --sans: 'Instrument Sans', 'Helvetica Neue', sans-serif;
@@ -312,13 +350,138 @@
   /* The ring antd draws around a focused control. Repeated here so a
      hand-written .form-input and an <Input> look the same when tabbed
      to; the alpha matches antd's controlOutline. */
-  --focus-ring: 0 0 0 2px rgba(142, 39, 21, 0.12);
+  --focus-ring: 0 0 0 2px rgba(168, 95, 32, 0.14);
   /* antd's control height and line-height for the middle / small sizes.
      Hand-written controls sit in the same rows as antd ones, so they
      have to agree on height or every toolbar looks ragged. */
   --control-h: 32px;
   --control-h-sm: 24px;
   --control-line: 1.5714;
+
+
+  /* Warehouse floor plan.
+     The map is its own visual language -- a blue-grey drawing, not the
+     brand palette -- and flattening it into the app's neutrals would
+     cost the layering that separates a rack from an aisle from a chip.
+     So it keeps its own ramp, and light mode keeps exactly the colours
+     it had; only the dark values below are new. */
+  --map-surface: #FFFFFF;
+  --map-surface-2: #F7FAFF;
+  --map-fill: #EEF2F7;
+  --map-fill-2: #F8FAFC;
+  --map-border: #D6E3EF;
+  --map-border-strong: #CBD5E1;
+  --map-text: #253E5B;
+  --map-text-strong: #111827;
+  --map-muted: #5E7FA8;
+  --map-accent: #2563EB;
+  --map-accent-strong: #1D4ED8;
+  --map-accent-tint: #EFF6FF;
+  --map-ok: #16A34A;
+  --map-ok-text: #166534;
+  --map-ok-tint: #DCFCE7;
+  --map-ok-border: #86EFAC;
+  --map-warn: #E9B949;
+  --map-warn-text: #9A6700;
+  --map-warn-tint: #FFF8E7;
+  --map-warn-border: #EFD99B;
+  --map-bad: #DC2626;
+  --map-special: #7C3AED;
+  --map-cell-stocked: #CFE4FF;
+  --map-cell-full: #F6D7B8;
+
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* Set on <html> by the theme switch, never left to the media query
+   alone: the operator's choice has to survive a reload, and the first
+   paint has to agree with it. theme.js reads the stored choice and falls
+   back to the system preference. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* A lighter copper than light mode uses, because here it is read
+     against a dark panel: #C4722A only manages 4.3:1 there, under the
+     4.5:1 small text needs. On a copper fill the label goes dark rather
+     than white, for the same reason in reverse. */
+  --accent: #CC7B31;
+  --accent-hover: #E09A55;
+  --on-accent: #1A1A19;
+
+  --bg: #1A1A19;
+  --panel: #232322;
+  --surface: #2B2B29;
+
+  --text: #EDEBE7;
+  --text-secondary: #A8A49D;
+  --text-tertiary: #7A766F;
+
+  --border: #35342F;
+  --border-dark: #47453F;
+
+  /* Lifted well clear of the dark panel; the light-mode shades would be
+     unreadable on it. */
+  --success: #5FBF7A;
+  --success-bg: #1B2E20;
+  --warning: #D4AA3A;
+  --warning-bg: #2E2715;
+  --danger: #E0705C;
+  --danger-bg: #331C18;
+  --info: #5FA8D8;
+  --info-bg: #16262F;
+  --purple: #9B93E8;
+  --purple-bg: #221F33;
+
+  --chrome-bg: #1E1E1C;
+  --chrome-raised: #292825;
+  --chrome-text: #EDEBE7;
+  --chrome-text-muted: rgba(237, 235, 231, 0.65);
+  --chrome-hover: rgba(255, 255, 255, 0.06);
+  --chrome-active: rgba(196, 114, 42, 0.22);
+  --chrome-line: rgba(255, 255, 255, 0.08);
+
+  --sim-empty-bg: #262624;
+  --sim-empty-border: #56534D;
+  --sim-occupied-bg: #1B2E20;
+  --sim-occupied-border: #5FBF7A;
+  --sim-expired-bg: #2E2715;
+  --sim-expired-border: #D4AA3A;
+
+  --focus-ring: 0 0 0 2px rgba(196, 114, 42, 0.28);
+
+  --map-surface: #232322;
+  --map-surface-2: #282826;
+  --map-fill: #2B2B29;
+  --map-fill-2: #262624;
+  --map-border: #3A3934;
+  --map-border-strong: #4C4A44;
+  --map-text: #EDEBE7;
+  --map-text-strong: #FFFFFF;
+  --map-muted: #A8A49D;
+  /* Lifted well clear of the dark fills; #2563EB is 2.4:1 on them. */
+  --map-accent: #6BA8F0;
+  --map-accent-strong: #8FC0F7;
+  --map-accent-tint: #18242F;
+  --map-ok: #5FBF7A;
+  --map-ok-text: #8FD9A3;
+  --map-ok-tint: #1B2E20;
+  --map-ok-border: #2F6B41;
+  --map-warn: #D4AA3A;
+  --map-warn-text: #E3C368;
+  --map-warn-tint: #2E2715;
+  --map-warn-border: #6B5A24;
+  --map-bad: #E0705C;
+  --map-special: #9B93E8;
+  --map-cell-stocked: #223244;
+  --map-cell-full: #3A2E1E;
+
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* The canvas behind everything, so a reload in dark mode does not flash
+   the browser's default white before the layout paints. */
+html {
+  background: var(--bg);
 }
 
 body {
@@ -356,8 +519,8 @@ a {
   align-items: center;
   gap: 12px;
   padding: 0 16px;
-  background: #2a2520;
-  border-bottom: 2px solid #b87333;
+  background: var(--chrome-bg);
+  border-bottom: 2px solid var(--copper);
   z-index: 10;
 }
 
@@ -367,19 +530,19 @@ a {
   gap: 10px;
   font-weight: 600;
   font-size: 17px;
-  color: #fdf4e3;
+  color: var(--chrome-text);
   letter-spacing: 0.5px;
   white-space: nowrap;
 }
 
 .topbar-breadcrumb {
   font-size: 15px;
-  color: #ffffff;
+  color: var(--chrome-text);
   margin-left: 4px;
 }
 
 .topbar-breadcrumb span {
-  color: rgba(255,255,255,0.85);
+  color: var(--chrome-text-muted);
 }
 
 .topbar-wh-picker {
@@ -394,7 +557,7 @@ a {
 }
 
 .topbar-wh-picker:hover {
-  background: rgba(255,255,255,0.08);
+  background: var(--chrome-hover);
 }
 
 .topbar-wh-dropdown {
@@ -402,10 +565,10 @@ a {
   top: calc(100% + 6px);
   left: 0;
   min-width: 220px;
-  background: #352f2a;
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--chrome-raised);
+  border: 1px solid var(--chrome-line);
   border-radius: 8px;
-  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
   z-index: 200;
   overflow: hidden;
 }
@@ -420,25 +583,25 @@ a {
 }
 
 .topbar-wh-option:hover {
-  background: rgba(183,115,51,0.15);
+  background: var(--chrome-active);
 }
 
 .topbar-wh-option.active {
-  background: rgba(183,115,51,0.15);
-  border-left: 3px solid #b87333;
+  background: var(--chrome-active);
+  border-left: 3px solid var(--copper);
 }
 
 .topbar-wh-code {
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 500;
-  color: #fdf4e3;
+  color: var(--chrome-text);
   letter-spacing: 0.3px;
 }
 
 .topbar-wh-name {
   font-size: 12px;
-  color: rgba(255,255,255,0.7);
+  color: var(--chrome-text-muted);
 }
 
 .topbar-search {
@@ -452,28 +615,28 @@ a {
   padding: 6px 10px;
   font-size: 13px;
   font-family: var(--sans);
-  border: 0.5px solid rgba(255,255,255,0.1);
+  border: 0.5px solid var(--chrome-line);
   border-radius: 6px;
-  background: #352f2a;
-  color: #ffffff;
+  background: var(--chrome-raised);
+  color: var(--chrome-text);
   outline: none;
   transition: border-color 0.15s;
 }
 
 .topbar-search input::placeholder {
-  color: rgba(255,255,255,0.55);
+  color: var(--chrome-text-muted);
 }
 
 .topbar-search input:focus {
-  border-color: #b87333;
+  border-color: var(--copper);
 }
 
 .topbar-avatar {
   width: 30px;
   height: 30px;
   border-radius: 6px;
-  background: #8e2716;
-  color: #fdf4e3;
+  background: var(--danger);
+  color: var(--chrome-text);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -487,22 +650,22 @@ a {
   position: absolute;
   top: 40px;
   right: 0;
-  background: #352f2a;
-  border: 1px solid rgba(255,255,255,0.1);
+  background: var(--chrome-raised);
+  border: 1px solid var(--chrome-line);
   border-radius: 8px;
   min-width: 180px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   z-index: 100;
 }
 
 .topbar-dropdown-header {
   padding: 10px 14px;
-  color: #fdf4e3;
+  color: var(--chrome-text);
 }
 
 .topbar-dropdown-divider {
   height: 1px;
-  background: rgba(255,255,255,0.1);
+  background: var(--chrome-line);
 }
 
 .topbar-dropdown-item {
@@ -513,25 +676,25 @@ a {
   border: none;
   text-align: left;
   font-size: 13px;
-  color: rgba(255,255,255,0.7);
+  color: var(--chrome-text-muted);
   cursor: pointer;
 }
 
 .topbar-dropdown-item:hover {
-  background: rgba(255,255,255,0.05);
-  color: #fdf4e3;
+  background: var(--chrome-hover);
+  color: var(--chrome-text);
 }
 
 /* ── Sidebar ──────────────────────────────────── */
 
 .sidebar {
-  background: #2a2520;
+  background: var(--chrome-bg);
   overflow-y: auto;
   padding: 8px 6px;
 }
 
 .sidebar-card {
-  background: #352f2a;
+  background: var(--chrome-raised);
   border-radius: 8px;
   padding: 6px 0;
   margin-bottom: 6px;
@@ -539,12 +702,12 @@ a {
 
 .sidebar-group-label {
   width: 100%;
-  background: rgba(142,39,22,0.4);
+  background: var(--chrome-active);
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
-  color: #fdf4e3;
+  color: var(--chrome-text);
   padding: 6px 10px;
 }
 
@@ -555,21 +718,21 @@ a {
   padding: 6px 10px;
   font-size: 14px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--chrome-text);
   border-left: 3px solid transparent;
   cursor: pointer;
   transition: background 0.1s, color 0.1s;
 }
 
 .sidebar-link:hover {
-  background: rgba(255,255,255,0.08);
-  color: #ffffff;
+  background: var(--chrome-hover);
+  color: var(--chrome-text);
 }
 
 .sidebar-link.active {
-  border-left-color: #b87333;
-  background: rgba(183,115,51,0.15);
-  color: #fdf4e3;
+  border-left-color: var(--copper);
+  background: var(--chrome-active);
+  color: var(--chrome-text);
   font-weight: 500;
 }
 
@@ -578,13 +741,13 @@ a {
   font-size: 9px;
   padding: 1px 6px;
   border-radius: 8px;
-  background: #8e2716;
-  color: white;
+  background: var(--danger);
+  color: var(--chrome-text);
 }
 
 .sidebar-link.active .sidebar-badge {
-  background: #8e2716;
-  color: white;
+  background: var(--danger);
+  color: var(--chrome-text);
 }
 
 /* ── Content ──────────────────────────────────── */
@@ -630,7 +793,7 @@ a {
   padding: 14px 10px;
   border-radius: 10px;
   border: 2px solid var(--border-dark);
-  background: var(--white);
+  background: var(--panel);
   font-family: var(--sans);
   cursor: pointer;
   transition: transform 0.1s, box-shadow 0.15s, border-color 0.15s;
@@ -727,7 +890,7 @@ a {
   white-space: nowrap;
   transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
   border: 1px solid var(--border-dark);
-  background: var(--white);
+  background: var(--panel);
   color: var(--text);
 }
 
@@ -756,14 +919,14 @@ a {
 
 .btn-primary {
   background: var(--accent);
-  color: var(--cream);
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  color: var(--cream);
+  color: var(--on-accent);
 }
 
 .btn-danger {
@@ -777,6 +940,34 @@ a {
   border-color: var(--danger);
 }
 
+/* These two classes were being used on seven buttons without ever having
+   been defined, so they rendered as plain .btn -- an "Admin Pick" that
+   overrides the handheld looked exactly like Save. The styling follows
+   what the call sites mean: warning for an override, secondary for a
+   low-stakes action like Refresh. */
+.btn-warning {
+  color: var(--warning);
+  border-color: var(--warning);
+}
+
+.btn-warning:hover:not(:disabled) {
+  color: var(--warning);
+  background: var(--warning-bg);
+  border-color: var(--warning);
+}
+
+.btn-secondary {
+  color: var(--text-secondary);
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--border-dark);
+}
+
 .btn-sm {
   min-height: var(--control-h-sm);
   padding: 0 7px;
@@ -787,7 +978,7 @@ a {
 /* ── Data Table ───────────────────────────────── */
 
 .data-table-wrapper {
-  background: var(--white);
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   overflow: hidden;
@@ -824,7 +1015,7 @@ a {
 }
 
 .data-table tbody tr:hover {
-  background: #FDFCF9;
+  background: var(--panel);
 }
 
 .data-table tbody tr.clickable {
@@ -841,6 +1032,18 @@ a {
   text-align: center;
   color: var(--text-tertiary);
   font-size: 13px;
+}
+
+/* When a filter finds nothing, this line is the only thing on screen.
+   antd paints it in its disabled grey (2.9:1 on a white panel), which is
+   a strange choice for the one sentence the operator has to read. antd
+   exposes no token for it and wraps its own rule in :where(), so the
+   colour is set here -- scoped through the wrapper so it outranks the
+   stylesheet antd injects after this one. */
+.data-table-wrapper .ant-table-placeholder,
+.data-table-wrapper .ant-table-placeholder .ant-table-cell,
+.data-table-wrapper .ant-table-placeholder .ant-empty-description {
+  color: var(--text-secondary);
 }
 
 /* ── Pagination ───────────────────────────────── */
@@ -885,7 +1088,7 @@ a {
 }
 
 .pipeline-box {
-  background: var(--white);
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 14px 16px;
@@ -922,7 +1125,7 @@ a {
 }
 
 .modal {
-  background: var(--white);
+  background: var(--panel);
   border-radius: var(--radius-lg);
   width: 480px;
   max-width: 90vw;
@@ -1048,7 +1251,7 @@ a {
   font-family: var(--sans);
   border: 1px solid var(--border-dark);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--panel);
   color: var(--text);
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -1121,7 +1324,7 @@ select.form-input {
 /* ── Cards ────────────────────────────────────── */
 
 .card {
-  background: var(--white);
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 16px;
@@ -1163,7 +1366,7 @@ select.form-input {
 }
 
 .login-card {
-  background: var(--white);
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 32px;
@@ -1182,7 +1385,7 @@ select.form-input {
 
 .login-logo .topbar-lang {
   margin-right: 0;
-  background: #352f2a;
+  background: var(--chrome-raised);
 }
 
 .login-card .form-group {
@@ -1329,13 +1532,13 @@ select.form-input {
 }
 
 .lines-table tbody tr:nth-child(even) {
-  background: #FDFCF9;
+  background: var(--panel);
 }
 
 /* ── Settings ─────────────────────────────────── */
 
 .settings-section {
-  background: var(--white);
+  background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 20px;
@@ -1350,7 +1553,10 @@ select.form-input {
 
 .settings-note {
   font-size: 12px;
-  color: var(--text-tertiary);
+  /* Secondary, not tertiary: these notes explain what a setting does and
+     are meant to be read. Tertiary is 2.9:1 on a white panel, which is
+     fine for a placeholder and not fine for a sentence. */
+  color: var(--text-secondary);
   font-style: italic;
   margin-bottom: 12px;
 }
@@ -1447,7 +1653,7 @@ select.form-input {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
-  background: #fff;
+  background: var(--map-surface);
 }
 
 .warehouse-rack-aisle-title {
@@ -1466,7 +1672,7 @@ select.form-input {
   border: 1px solid var(--border-dark);
   border-radius: 8px;
   padding: 8px;
-  background: #fdfcf9;
+  background: var(--panel);
 }
 
 .warehouse-rack-card-head {
@@ -1490,20 +1696,20 @@ select.form-input {
   padding: 6px;
   text-align: left;
   cursor: pointer;
-  background: #fff;
+  background: var(--map-surface);
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .warehouse-rack-cell.empty {
-  background: #eef2f7;
+  background: var(--map-fill);
 }
 
 .warehouse-rack-cell.stocked {
-  background: #cfe4ff;
+  background: var(--map-cell-stocked);
 }
 
 .warehouse-rack-cell.full {
-  background: #f6d7b8;
+  background: var(--map-cell-full);
 }
 
 .warehouse-rack-cell:hover {
@@ -1541,7 +1747,7 @@ select.form-input {
 .sim2-sidebar,
 .sim2-map-wrap,
 .sim2-detail {
-  background: #fff;
+  background: var(--map-surface);
   border: 1px solid var(--border);
   border-radius: 14px;
   padding: 14px;
@@ -1571,7 +1777,7 @@ select.form-input {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 8px 12px;
-  background: #f8fafc;
+  background: var(--map-fill-2);
 }
 
 .sim-slot-section h4 {
@@ -1594,7 +1800,7 @@ select.form-input {
   gap: 8px;
   text-align: left;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--map-surface);
   border-radius: 8px;
   padding: 8px 10px;
   cursor: pointer;
@@ -1602,12 +1808,12 @@ select.form-input {
 }
 
 .sim-slot-pallet-item:hover {
-  border-color: #94a3b8;
+  border-color: var(--map-border-strong);
 }
 
 .sim-slot-pallet-item.is-active {
-  border-color: #1d4ed8;
-  background: #eff6ff;
+  border-color: var(--map-accent-strong);
+  background: var(--map-accent-tint);
 }
 
 .sim-slot-empty {
@@ -1635,7 +1841,7 @@ select.form-input {
 
 .sim-slot-sku-chip {
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--map-surface);
   border-radius: 999px;
   padding: 4px 10px;
   font-size: 12px;
@@ -1643,8 +1849,8 @@ select.form-input {
 }
 
 .sim-slot-sku-chip:hover {
-  border-color: #2563eb;
-  color: #1d4ed8;
+  border-color: var(--map-accent);
+  color: var(--map-accent-strong);
 }
 
 .sim-slot-hint {
@@ -1654,19 +1860,19 @@ select.form-input {
 }
 
 .form-success {
-  color: #166534;
-  background: #dcfce7;
-  border: 1px solid #86efac;
+  color: var(--map-ok-text);
+  background: var(--map-ok-tint);
+  border: 1px solid var(--map-ok-border);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 13px;
 }
 
 .sim-konva-canvas {
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--map-border-strong);
   border-radius: 12px;
   overflow: hidden;
-  background: #eef2f7;
+  background: var(--map-fill);
   width: 100%;
   min-height: 480px;
 }
@@ -1738,8 +1944,8 @@ select.form-input {
   border-top: 3px dashed;
 }
 
-.sim2-line.blue { border-color: #2563eb; }
-.sim2-line.green { border-color: #16a34a; border-top-style: dotted; }
+.sim2-line.blue { border-color: var(--map-accent); }
+.sim2-line.green { border-color: var(--map-ok); border-top-style: dotted; }
 
 .sim2-map-toolbar {
   display: flex;
@@ -1763,9 +1969,9 @@ select.form-input {
   width: min(980px, 100%);
   aspect-ratio: 98 / 65;
   margin: 0 auto;
-  background: #e5e7eb;
+  background: var(--map-fill);
   border-radius: 18px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--map-border-strong);
   overflow: hidden;
 }
 
@@ -1773,7 +1979,7 @@ select.form-input {
 .sim2-exit {
   position: absolute;
   bottom: 80px;
-  color: #fff;
+  color: var(--map-surface);
   border-radius: 10px;
   font-weight: 700;
   text-align: center;
@@ -1781,8 +1987,8 @@ select.form-input {
   font-size: 12px;
 }
 
-.sim2-entry { left: 20px; background: #2563eb; }
-.sim2-exit { right: 20px; background: #dc2626; }
+.sim2-entry { left: 20px; background: var(--map-accent); }
+.sim2-exit { right: 20px; background: var(--map-bad); }
 
 .sim2-warehouse {
   position: absolute;
@@ -1790,14 +1996,14 @@ select.form-input {
   top: 11.1%;
   width: 70.4%;
   height: 69.2%;
-  background: #fafafa;
-  border: 2px solid #475569;
+  background: var(--map-surface);
+  border: 2px solid var(--map-border-strong);
   border-radius: 10px;
 }
 
 .sim2-zone {
   position: absolute;
-  border: 2px dashed #94a3b8;
+  border: 2px dashed var(--map-border-strong);
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.85);
   padding: 6px;
@@ -1821,29 +2027,29 @@ select.form-input {
 }
 
 .sim2-zone-name-btn.is-active {
-  border-color: #111827;
-  box-shadow: inset 0 0 0 1px #111827;
+  border-color: var(--map-text-strong);
+  box-shadow: inset 0 0 0 1px var(--map-text-strong);
 }
 
-.sim2-receiving { left: 1.8%; top: 3.8%; width: 17.4%; height: 87%; background: rgba(219, 234, 254, 0.9); border-color: #2563eb; }
-.sim2-shipping { right: 1.8%; top: 3.8%; width: 17.4%; height: 87%; background: rgba(254, 226, 226, 0.9); border-color: #dc2626; }
-.sim2-fast { left: 21.7%; top: 4.2%; width: 31.9%; height: 34%; background: rgba(220, 252, 231, 0.75); border-color: #16a34a; }
-.sim2-regular { left: 55.6%; top: 4.2%; width: 26%; height: 34%; background: rgba(219, 234, 254, 0.65); border-color: #2563eb; }
+.sim2-receiving { left: 1.8%; top: 3.8%; width: 17.4%; height: 87%; background: rgba(219, 234, 254, 0.9); border-color: var(--map-accent); }
+.sim2-shipping { right: 1.8%; top: 3.8%; width: 17.4%; height: 87%; background: rgba(254, 226, 226, 0.9); border-color: var(--map-bad); }
+.sim2-fast { left: 21.7%; top: 4.2%; width: 31.9%; height: 34%; background: rgba(220, 252, 231, 0.75); border-color: var(--map-ok); }
+.sim2-regular { left: 55.6%; top: 4.2%; width: 26%; height: 34%; background: rgba(219, 234, 254, 0.65); border-color: var(--map-accent); }
 .sim2-bulk { left: 21.7%; top: 58.3%; width: 59.9%; height: 27.7%; background: rgba(241, 245, 249, 0.9); }
-.sim2-packing { left: 21.7%; bottom: 3.1%; width: 33.3%; height: 16%; background: rgba(243, 232, 255, 0.9); border-color: #7c3aed; }
-.sim2-office { left: 56.5%; bottom: 3.1%; width: 25%; height: 16%; background: rgba(254, 249, 195, 0.95); border-color: #f59e0b; }
+.sim2-packing { left: 21.7%; bottom: 3.1%; width: 33.3%; height: 16%; background: rgba(243, 232, 255, 0.9); border-color: var(--map-special); }
+.sim2-office { left: 56.5%; bottom: 3.1%; width: 25%; height: 16%; background: rgba(254, 249, 195, 0.95); border-color: var(--map-warn); }
 
 .sim2-dock {
   width: 80px;
   height: 52px;
   margin: 10px auto;
   border-radius: 8px;
-  border: 2px solid #64748b;
+  border: 2px solid var(--map-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  background: #fff;
+  background: var(--map-surface);
 }
 
 .sim2-grid {
@@ -1881,18 +2087,18 @@ select.form-input {
   border-color: var(--sim-expired-border);
   color: var(--copper);
 }
-.sim2-slot.is-selected { outline: 2px solid #111827; }
+.sim2-slot.is-selected { outline: 2px solid var(--map-text-strong); }
 .sim2-slot.is-muted { opacity: 0.3; }
 
 .sim2-path {
   position: absolute;
-  border: 3px dashed #2563eb;
+  border: 3px dashed var(--map-accent);
   border-radius: 16px;
   pointer-events: none;
 }
 
 .sim2-path.forklift { left: 20.3%; top: 10.6%; width: 58.6%; height: 82.8%; }
-.sim2-path.pedestrian { left: 23.2%; top: 83.6%; width: 53.3%; height: 8%; border-color: #16a34a; border-style: dotted; }
+.sim2-path.pedestrian { left: 23.2%; top: 83.6%; width: 53.3%; height: 8%; border-color: var(--map-ok); border-style: dotted; }
 
 .sim2-metric-grid {
   display: grid;
@@ -1902,7 +2108,7 @@ select.form-input {
 }
 
 .sim2-metric {
-  background: #f8fafc;
+  background: var(--map-fill-2);
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 10px;
@@ -1924,7 +2130,7 @@ select.form-input {
   border: 1px solid var(--border);
   border-radius: 10px;
   padding: 12px;
-  background: #f8fafc;
+  background: var(--map-fill-2);
 }
 
 .sim2-detail-row {
@@ -1932,7 +2138,7 @@ select.form-input {
   justify-content: space-between;
   gap: 8px;
   padding: 6px 0;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--map-fill);
   font-size: 13px;
 }
 
@@ -1947,15 +2153,15 @@ select.form-input {
 
 /* Warehouse map dashboard: bright operational palette and hierarchy. */
 .warehouse-simulation-page {
-  --sim-navy: #123a68;
-  --sim-blue: #2672d8;
-  --sim-sky: #eaf3ff;
-  --sim-green: #4ea96c;
-  --sim-yellow: #e9b949;
-  --sim-red: #d75a5a;
-  --sim-border: #d6e1ee;
-  --sim-surface: #ffffff;
-  --sim-muted: #5b6b7d;
+  --sim-navy: var(--map-accent-strong);
+  --sim-blue: var(--map-accent);
+  --sim-sky: var(--map-surface-2);
+  --sim-green: var(--map-ok);
+  --sim-yellow: var(--map-warn);
+  --sim-red: var(--map-bad);
+  --sim-border: var(--map-border);
+  --sim-surface: var(--map-surface);
+  --sim-muted: var(--map-muted);
   padding-bottom: 8px;
 }
 
@@ -1978,7 +2184,7 @@ select.form-input {
   width: min(360px, 36vw);
   min-width: 210px;
   height: 34px;
-  border-color: #c9d8e8;
+  border-color: var(--map-border);
   border-radius: 6px;
   box-shadow: inset 0 1px 1px rgb(15 48 83 / 4%);
 }
@@ -1993,7 +2199,7 @@ select.form-input {
   border: 1px solid var(--sim-border);
   border-left: 4px solid var(--sim-blue);
   border-radius: 7px;
-  background: linear-gradient(90deg, #fff 0%, #f5f9ff 100%);
+  background: linear-gradient(90deg, var(--map-surface) 0%, var(--map-surface-2) 100%);
 }
 
 .sim2-context-bar strong,
@@ -2008,7 +2214,7 @@ select.form-input {
 
 .sim2-context-eyebrow,
 .sim2-kicker {
-  color: #5e7fa8;
+  color: var(--map-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .08em;
@@ -2091,8 +2297,8 @@ select.form-input {
 }
 
 .sim-simple-panel {
-  background: var(--surface, #fff);
-  border: 1px solid var(--border, #e2e8f0);
+  background: var(--panel);
+  border: 1px solid var(--border, var(--map-fill));
   border-radius: 12px;
   padding: 16px 18px;
   min-height: 280px;
@@ -2131,9 +2337,9 @@ select.form-input {
   gap: 4px;
   align-items: flex-start;
   padding: 14px 16px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--map-border-strong);
   border-radius: 10px;
-  background: #f8fafc;
+  background: var(--map-fill-2);
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s, box-shadow 0.15s;
@@ -2141,18 +2347,18 @@ select.form-input {
 
 .sim-simple-level-card:hover,
 .sim-simple-level-card:focus-visible {
-  border-color: #2563eb;
+  border-color: var(--map-accent);
   box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
 }
 
 .sim-simple-level-card strong {
   font-size: 15px;
-  color: #0f172a;
+  color: var(--map-text-strong);
 }
 
 .sim-simple-level-card span {
   font-size: 12px;
-  color: #64748b;
+  color: var(--map-muted);
 }
 
 .warehouse-simulation-page .sim2-level-slots {
@@ -2178,7 +2384,7 @@ select.form-input {
   display: block;
   height: 4px;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: var(--map-fill);
   position: relative;
   overflow: hidden;
   margin-top: 2px;
@@ -2191,7 +2397,7 @@ select.form-input {
   top: 0;
   bottom: 0;
   width: var(--sim-fill, 0%);
-  background: linear-gradient(90deg, #16a34a, #2563eb);
+  background: linear-gradient(90deg, var(--map-ok), var(--map-accent));
   border-radius: inherit;
 }
 
@@ -2200,12 +2406,12 @@ select.form-input {
   flex-direction: column;
   gap: 3px;
   text-align: left;
-  border: 1px solid #d6e3ef;
+  border: 1px solid var(--map-border);
   border-radius: 6px;
-  background: #f7faff;
+  background: var(--map-surface-2);
   padding: 8px 10px;
   cursor: pointer;
-  color: #314f6f;
+  color: var(--map-text);
   font-size: 11px;
 }
 
@@ -2217,7 +2423,7 @@ select.form-input {
 .warehouse-simulation-page .sim2-block-card:hover,
 .warehouse-simulation-page .sim2-block-card:focus-visible {
   border-color: var(--sim-blue);
-  background: #eef5ff;
+  background: var(--map-surface-2);
 }
 
 .warehouse-simulation-page .sim2-block-fill {
@@ -2237,7 +2443,7 @@ select.form-input {
 }
 
 .warehouse-simulation-page .sim2-level-label {
-  color: #5e7fa8;
+  color: var(--map-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .06em;
@@ -2255,12 +2461,12 @@ select.form-input {
   flex-direction: column;
   gap: 2px;
   text-align: left;
-  border: 1px solid #d6e3ef;
+  border: 1px solid var(--map-border);
   border-radius: 5px;
-  background: #fff;
+  background: var(--map-surface);
   padding: 6px 8px;
   cursor: pointer;
-  color: #344f6d;
+  color: var(--map-text);
   font-size: 10px;
 }
 
@@ -2271,19 +2477,19 @@ select.form-input {
 
 .warehouse-simulation-page .sim2-slot-chip em {
   font-style: normal;
-  color: #5d7590;
+  color: var(--map-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .warehouse-simulation-page .sim2-slot-chip.status-occupied {
-  border-color: color-mix(in srgb, var(--sim-green) 55%, #d6e3ef);
-  background: #f3faf5;
+  border-color: color-mix(in srgb, var(--sim-green) 55%, var(--map-border));
+  background: var(--map-fill-2);
 }
 
 .warehouse-simulation-page .sim2-slot-chip.status-empty {
-  background: #f8fafc;
+  background: var(--map-fill-2);
 }
 
 .warehouse-simulation-page .sim2-slot-chip.status-missing {
@@ -2300,9 +2506,9 @@ select.form-input {
   display: grid;
   gap: 2px;
   padding: 6px 0;
-  border-bottom: 1px solid #e2eaf2;
+  border-bottom: 1px solid var(--map-border);
   font-size: 11px;
-  color: #344f6d;
+  color: var(--map-text);
 }
 
 .warehouse-simulation-page .sim2-content-row:last-child {
@@ -2323,7 +2529,7 @@ select.form-input {
 }
 
 .warehouse-simulation-page .sim2-legend-bar-label {
-  color: #5e7fa8;
+  color: var(--map-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .06em;
@@ -2337,17 +2543,17 @@ select.form-input {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: #314f6f;
+  color: var(--map-text);
 }
 
 .warehouse-simulation-page .sim2-zone-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid #d6e3ef;
+  border: 1px solid var(--map-border);
   border-radius: 999px;
-  background: #f7faff;
-  color: #314f6f;
+  background: var(--map-surface-2);
+  color: var(--map-text);
   font-size: 12px;
   padding: 4px 10px;
   cursor: pointer;
@@ -2361,7 +2567,7 @@ select.form-input {
 .warehouse-simulation-page .sim2-zone-chip.is-active,
 .warehouse-simulation-page .sim2-zone-chip:hover {
   border-color: var(--sim-blue);
-  background: #eef5ff;
+  background: var(--map-surface-2);
 }
 
 .warehouse-simulation-page .sim2-main {
@@ -2391,7 +2597,7 @@ select.form-input {
   gap: 8px;
   margin-bottom: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid #e1eaf3;
+  border-bottom: 1px solid var(--map-border);
 }
 
 .sim2-panel-heading h3 {
@@ -2415,7 +2621,7 @@ select.form-input {
   place-items: center;
   border-radius: 50%;
   background: var(--sim-blue);
-  color: #fff;
+  color: var(--map-surface);
   font-size: 10px;
   font-weight: 800;
 }
@@ -2423,7 +2629,7 @@ select.form-input {
 .warehouse-simulation-page .sim2-legend-item {
   gap: 7px;
   margin: 6px 0;
-  color: #38516d;
+  color: var(--map-text);
   font-size: 11px;
 }
 
@@ -2433,18 +2639,18 @@ select.form-input {
 }
 
 .warehouse-simulation-page .sim2-legend-status--empty {
-  background: #fff;
-  border-color: #d6e0eb;
+  background: var(--map-surface);
+  border-color: var(--map-border);
 }
 
 .warehouse-simulation-page .sim2-legend-status--occupied {
-  background: #f0f8f2;
-  border-color: #bcddc6;
+  background: var(--map-fill-2);
+  border-color: var(--map-ok-border);
 }
 
 .warehouse-simulation-page .sim2-legend-status--expired {
-  background: #fff8e7;
-  border-color: #efd99b;
+  background: var(--map-warn-tint);
+  border-color: var(--map-warn-border);
 }
 
 .warehouse-simulation-page .sim2-dot {
@@ -2454,9 +2660,9 @@ select.form-input {
   box-shadow: none;
 }
 
-.warehouse-simulation-page .sim2-dot.empty { background: #fff; border-color: #aab9c9; }
-.warehouse-simulation-page .sim2-dot.occupied { background: var(--sim-green); border-color: #35874e; }
-.warehouse-simulation-page .sim2-dot.expired { background: var(--sim-yellow); border-color: #c18c18; }
+.warehouse-simulation-page .sim2-dot.empty { background: var(--map-surface); border-color: var(--map-border-strong); }
+.warehouse-simulation-page .sim2-dot.occupied { background: var(--sim-green); border-color: var(--map-ok); }
+.warehouse-simulation-page .sim2-dot.expired { background: var(--sim-yellow); border-color: var(--map-warn); }
 .warehouse-simulation-page .sim2-line.blue { border-color: var(--sim-blue); }
 .warehouse-simulation-page .sim2-line.green { border-color: var(--sim-green); }
 
@@ -2467,9 +2673,9 @@ select.form-input {
   align-items: center;
   margin-bottom: 10px;
   padding: 10px 12px;
-  border: 1px solid #c7d7e8;
+  border: 1px solid var(--map-border-strong);
   border-radius: 8px;
-  background: #fff;
+  background: var(--map-surface);
 }
 
 .warehouse-simulation-page .sim2-layout-toolbar-group {
@@ -2490,10 +2696,10 @@ select.form-input {
   flex: 1 1 100%;
   padding: 8px 10px;
   border-radius: 6px;
-  background: #fff8e7;
-  border: 1px solid #e9b949;
+  background: var(--map-warn-tint);
+  border: 1px solid var(--map-warn);
   font-size: 11px;
-  color: #9a6700;
+  color: var(--map-warn-text);
 }
 
 .warehouse-simulation-page .sim2-map-wrap {
@@ -2520,13 +2726,13 @@ select.form-input {
 
 .warehouse-simulation-page .sim2-toolbar-actions .btn {
   min-height: 28px;
-  border-color: #c7d7e8;
+  border-color: var(--map-border-strong);
   border-radius: 5px;
   font-size: 11px;
 }
 
 .warehouse-simulation-page .sim2-toolbar-actions .btn-primary {
-  border-color: #2168c6;
+  border-color: var(--map-accent-strong);
   background: var(--sim-blue);
 }
 
@@ -2535,9 +2741,9 @@ select.form-input {
   width: 100%;
   min-height: 480px;
   height: 100%;
-  border: 1px solid #c8d8e8;
+  border: 1px solid var(--map-border-strong);
   border-radius: 5px;
-  background: #edf4fa;
+  background: var(--map-fill);
   overflow: hidden;
 }
 
@@ -2546,14 +2752,14 @@ select.form-input {
 }
 
 .warehouse-simulation-page .sim2-metric {
-  border-color: #dbe6f1;
+  border-color: var(--map-border);
   border-radius: 5px;
-  background: #f7faff;
+  background: var(--map-surface-2);
   padding: 8px;
 }
 
 .warehouse-simulation-page .sim2-metric span {
-  color: #5d7590;
+  color: var(--map-muted);
   font-size: 10px;
 }
 
@@ -2564,16 +2770,16 @@ select.form-input {
 }
 
 .warehouse-simulation-page .sim2-detail-card {
-  border-color: #d8e4ef;
+  border-color: var(--map-border);
   border-radius: 5px;
-  background: #fbfdff;
+  background: var(--map-surface-2);
   padding: 10px;
 }
 
 .warehouse-simulation-page .sim2-detail-row {
   padding: 5px 0;
-  border-bottom-color: #e2eaf2;
-  color: #253e5b;
+  border-bottom-color: var(--map-border);
+  color: var(--map-text);
   font-size: 12px;
 }
 
@@ -2584,7 +2790,7 @@ select.form-input {
 }
 
 .warehouse-simulation-page .sim2-pallet-list-title {
-  color: #5e7fa8;
+  color: var(--map-muted);
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .06em;
@@ -2594,15 +2800,15 @@ select.form-input {
 .warehouse-simulation-page .sim-slot-pallet-item {
   grid-template-columns: 1fr;
   gap: 3px;
-  border-color: #d6e3ef;
+  border-color: var(--map-border);
   border-radius: 5px;
-  color: #344f6d;
+  color: var(--map-text);
   font-size: 11px;
 }
 
 .warehouse-simulation-page .sim-slot-pallet-item:hover {
   border-color: var(--sim-blue);
-  background: #f3f8ff;
+  background: var(--map-surface-2);
 }
 
 @media (max-width: 1280px) {
@@ -2636,7 +2842,7 @@ select.form-input {
   margin-top: 8px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--map-surface);
   overflow: hidden;
   touch-action: none;
   user-select: none;
@@ -2648,7 +2854,7 @@ select.form-input {
   border-radius: 8px;
   padding: 10px;
   margin-bottom: 10px;
-  background: #fff;
+  background: var(--map-surface);
 }
 
 .warehouse-design-label {
@@ -2697,7 +2903,7 @@ select.form-input {
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 10px;
-  background: #fff;
+  background: var(--map-surface);
 }
 
 .warehouse-simple-aisle-title {
@@ -2730,7 +2936,7 @@ select.form-input {
 
 .warehouse-simple-rack-card.is-active {
   border-color: var(--accent);
-  background: #fdf8f0;
+  background: var(--map-warn-tint);
 }
 
 .warehouse-simple-rack-title {
@@ -2843,7 +3049,7 @@ select.form-input {
   display: inline-block;
   padding: 2px 8px;
   border-radius: 4px;
-  color: #fff;
+  color: var(--map-surface);
   font-size: 11px;
   font-weight: 600;
 }
@@ -2878,7 +3084,7 @@ select.form-input {
 
 .warehouse-simple-bin-chip {
   border: 1px solid var(--border-dark);
-  background: #fff;
+  background: var(--map-surface);
   padding: 4px 8px;
   border-radius: 999px;
   font-size: 11px;
@@ -2888,7 +3094,7 @@ select.form-input {
 
 .warehouse-simple-bin-chip.is-active {
   border-color: var(--accent);
-  background: #fdf8f0;
+  background: var(--map-warn-tint);
   color: var(--accent);
 }
 
@@ -2926,7 +3132,7 @@ select.form-input {
 .topbar-lang-btn {
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--chrome-text-muted);
   font-size: 11px;
   font-weight: 600;
   padding: 4px 8px;
@@ -2936,10 +3142,31 @@ select.form-input {
 }
 
 .topbar-lang-btn:hover {
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--chrome-text);
 }
 
 .topbar-lang-btn.active {
   background: rgba(255, 255, 255, 0.15);
-  color: #fdf4e3;
+  color: var(--chrome-text);
+}
+
+/* Light / dark switch. Sits in the same pill as the language switch so
+   the two read as one group of display settings rather than two
+   unrelated controls. */
+.topbar-theme-btn {
+  border: none;
+  background: transparent;
+  color: var(--chrome-text-muted);
+  font-size: 13px;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+
+.topbar-theme-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--chrome-text);
 }

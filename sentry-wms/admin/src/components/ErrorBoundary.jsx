@@ -34,12 +34,12 @@ class ErrorBoundary extends React.Component {
         <div style={{
           padding: '2rem',
           textAlign: 'center',
-          background: '#f7f3ec',
-          border: '1px solid #e0d9cc',
+          background: 'var(--surface)',
+          border: '1px solid var(--border)',
           borderRadius: '8px',
           margin: '1rem'
         }}>
-          <h2 style={{ color: '#8e2716' }}>
+          <h2 style={{ color: 'var(--danger)' }}>
             {vi ? 'Đã xảy ra lỗi' : 'Something went wrong'}
           </h2>
           <p style={{ color: '#666' }}>
@@ -51,7 +51,7 @@ class ErrorBoundary extends React.Component {
           <button
             onClick={this.reset}
             style={{
-              background: '#8e2716',
+              background: 'var(--danger)',
               color: 'white',
               border: 'none',
               padding: '0.5rem 1rem',

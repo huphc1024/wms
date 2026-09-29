@@ -181,9 +181,9 @@ export default function Backorders() {
           style={{
             margin: '0 0 12px 0',
             padding: '8px 12px',
-            background: 'var(--success-bg, #e8f5e9)',
-            color: 'var(--success, #2e7d32)',
-            border: '1px solid var(--success, #2e7d32)',
+            background: 'var(--success-bg)',
+            color: 'var(--success)',
+            border: '1px solid var(--success)',
             borderRadius: 4,
             fontSize: 13,
           }}

@@ -1,112 +1,161 @@
+import { theme as antdAlgorithms } from 'antd';
+
 /**
- * Ant Design theme for the Sơn Lộc admin panel.
+ * Ant Design theme for the Sơn Lộc admin panel, in both modes.
  *
- * The values are not picked fresh: they are the design tokens the hand
- * written App.css has used since the start (`--accent`, `--cream`,
- * `--border`, the Instrument Sans / JetBrains Mono pair). Feeding them to
- * ConfigProvider means a migrated page and a not-yet-migrated page sit
- * side by side without a visible seam, which is what makes a page by page
- * migration bearable -- the operator should not be able to tell which
- * pages have moved.
+ * The palettes here are not chosen independently: every value mirrors a
+ * token in App.css, so a migrated page and a hand-written one sit side by
+ * side without a seam. `App.css` is the source; this file follows it.
+ * They are separate files that must agree, which is exactly the kind of
+ * pair that drifts -- so a test reads the tokens back out of App.css and
+ * fails if the two ever disagree.
  *
- * Keep this file as the single source of brand truth for antd. Per
- * component overrides belong in `components` below, never as inline
- * styles on a page: inline styles are exactly what this migration exists
- * to delete.
+ * The accent is copper, and it is a different copper per mode on purpose:
+ * light mode needs a darker one to carry white button text at 4.5:1,
+ * dark mode can use the lighter one because it sits on a dark panel. In
+ * dark mode the label on an accent fill goes dark rather than white, for
+ * the same reason.
+ *
+ * Per-component overrides belong in `components` below, never as inline
+ * styles on a page: inline styles are what this migration exists to
+ * delete.
  */
 
-export const BRAND = {
-  accent: '#8E2715',
-  accentHover: '#A83020',
+export const LIGHT = {
+  accent: '#A85F20',
+  accentHover: '#8F4F18',
+  onAccent: '#FFFFFF',
   copper: '#C4722A',
-  cream: '#FCF4E3',
-  bg: '#FAFAF7',
-  surface: '#F5F3EE',
-  white: '#FFFFFF',
-  text: '#1A1714',
-  textSecondary: '#6B5F50',
-  textTertiary: '#A89A88',
-  border: '#E8E2D8',
-  borderDark: '#D4CDC0',
-  success: '#2D7A3A',
+  bg: '#F6F6F5',
+  panel: '#FFFFFF',
+  surface: '#F1F1EF',
+  text: '#1C1B19',
+  textSecondary: '#6E6B66',
+  textTertiary: '#9C9892',
+  border: '#E3E2DF',
+  borderDark: '#CFCDC8',
+  success: '#1F6F3C',
   warning: '#8A6D1B',
   danger: '#8E2715',
   info: '#1E5F8A',
+};
+
+export const DARK = {
+  accent: '#CC7B31',
+  accentHover: '#E09A55',
+  onAccent: '#1A1A19',
+  copper: '#C4722A',
+  bg: '#1A1A19',
+  panel: '#232322',
+  surface: '#2B2B29',
+  text: '#EDEBE7',
+  textSecondary: '#A8A49D',
+  textTertiary: '#7A766F',
+  border: '#35342F',
+  borderDark: '#47453F',
+  success: '#5FBF7A',
+  warning: '#D4AA3A',
+  danger: '#E0705C',
+  info: '#5FA8D8',
+};
+
+export const FONTS = {
   sans: "'Instrument Sans', 'Helvetica Neue', sans-serif",
   mono: "'JetBrains Mono', 'Fira Code', monospace",
 };
 
-export const antdTheme = {
-  token: {
-    colorPrimary: BRAND.accent,
-    colorLink: BRAND.accent,
-    colorSuccess: BRAND.success,
-    colorWarning: BRAND.warning,
-    colorError: BRAND.danger,
-    colorInfo: BRAND.info,
+/** Kept so existing imports of `BRAND` keep resolving to the light palette. */
+export const BRAND = { ...LIGHT, white: LIGHT.panel, cream: '#FCF4E3', ...FONTS };
 
-    colorText: BRAND.text,
-    colorTextSecondary: BRAND.textSecondary,
-    colorTextTertiary: BRAND.textTertiary,
-    // Pinned rather than left to antd's derivation, which works from the
-    // base palette this theme has already overridden. They are the same
-    // values App.css gives a disabled .btn, so a greyed-out <Button> and
-    // a greyed-out .btn look alike -- and a disabled control is visibly
-    // disabled before anyone clicks it.
-    colorTextDisabled: BRAND.textTertiary,
-    colorBgContainerDisabled: BRAND.surface,
-    colorBorder: BRAND.borderDark,
-    colorBorderSecondary: BRAND.border,
-    colorBgBase: BRAND.white,
-    colorBgLayout: BRAND.bg,
-    colorBgContainer: BRAND.white,
+export function buildAntdTheme(mode = 'light') {
+  const isDark = mode === 'dark';
+  const c = isDark ? DARK : LIGHT;
 
-    fontFamily: BRAND.sans,
-    fontFamilyCode: BRAND.mono,
-    fontSize: 14,
+  return {
+    // The algorithm is what teaches antd to derive its own greys -- the
+    // hovers, the dividers, the shades inside components this file never
+    // names -- from a dark base instead of a light one.
+    algorithm: isDark ? antdAlgorithms.darkAlgorithm : antdAlgorithms.defaultAlgorithm,
+    token: {
+      colorPrimary: c.accent,
+      colorPrimaryHover: c.accentHover,
+      colorLink: c.accent,
+      colorSuccess: c.success,
+      colorWarning: c.warning,
+      colorError: c.danger,
+      colorInfo: c.info,
 
-    // The existing UI is square-ish and dense; antd's default 6px radius
-    // and roomier spacing would make migrated pages read as a different
-    // product sitting next to the old ones.
-    borderRadius: 6,
-    borderRadiusLG: 8,
-    borderRadiusSM: 4,
-    wireframe: false,
-  },
-  components: {
-    // A warehouse operator scans a table for one row among fifty, so the
-    // table stays tight: antd's default padding costs about three rows
-    // per screen on a laptop.
-    Table: {
-      headerBg: BRAND.surface,
-      headerColor: BRAND.textSecondary,
-      headerSplitColor: BRAND.border,
-      borderColor: BRAND.border,
-      rowHoverBg: BRAND.surface,
-      cellPaddingBlock: 10,
-      cellPaddingInline: 12,
-      headerBorderRadius: 6,
-      // antd tints the footer band grey by default, which makes a normal
-      // button sitting in it (the CSV export) read as disabled.
-      footerBg: BRAND.white,
-      footerColor: BRAND.textSecondary,
+      colorText: c.text,
+      colorTextSecondary: c.textSecondary,
+      colorTextTertiary: c.textTertiary,
+      // Pinned rather than left to antd's derivation, which works from the
+      // base palette this theme has already overridden. They are the same
+      // values App.css gives a disabled .btn, so a greyed-out <Button> and
+      // a greyed-out .btn look alike -- and a disabled control is visibly
+      // disabled before anyone clicks it.
+      // Empty-state text, form hints -- prose antd renders on the app's
+      // behalf. Left to antd it lands on the disabled grey, which is too
+      // faint to read a sentence in.
+      colorTextDescription: c.textSecondary,
+      colorTextDisabled: c.textTertiary,
+      colorBgContainerDisabled: c.surface,
+      colorBorder: c.borderDark,
+      colorBorderSecondary: c.border,
+      colorBgBase: c.panel,
+      colorBgLayout: c.bg,
+      colorBgContainer: c.panel,
+      colorBgElevated: c.panel,
+
+      fontFamily: FONTS.sans,
+      fontFamilyCode: FONTS.mono,
+      fontSize: 14,
+
+      // The existing UI is square-ish and dense; antd's default radius
+      // and roomier spacing would make migrated pages read as a different
+      // product sitting next to the old ones.
+      borderRadius: 6,
+      borderRadiusLG: 8,
+      borderRadiusSM: 4,
+      wireframe: false,
     },
-    Button: {
-      primaryShadow: 'none',
-      defaultShadow: 'none',
-      dangerShadow: 'none',
-      fontWeight: 600,
+    components: {
+      // A warehouse operator scans a table for one row among fifty, so the
+      // table stays tight: antd's default padding costs about three rows
+      // per screen on a laptop.
+      Table: {
+        headerBg: c.surface,
+        headerColor: c.textSecondary,
+        headerSplitColor: c.border,
+        borderColor: c.border,
+        rowHoverBg: c.surface,
+        cellPaddingBlock: 10,
+        cellPaddingInline: 12,
+        headerBorderRadius: 6,
+        // antd tints the footer band grey by default, which makes a normal
+        // button sitting in it (the CSV export) read as disabled.
+        footerBg: c.panel,
+        footerColor: c.textSecondary,
+      },
+      Button: {
+        primaryShadow: 'none',
+        defaultShadow: 'none',
+        dangerShadow: 'none',
+        fontWeight: 600,
+        primaryColor: c.onAccent,
+      },
+      Modal: {
+        titleFontSize: 17,
+        headerBg: c.panel,
+        contentBg: c.panel,
+      },
+      Input: { paddingBlock: 6 },
+      Select: { optionSelectedBg: c.surface },
+      Tag: { defaultBg: c.surface, defaultColor: c.textSecondary },
+      Form: { labelColor: c.textSecondary, labelFontSize: 12, itemMarginBottom: 16 },
     },
-    Modal: {
-      titleFontSize: 17,
-      headerBg: BRAND.white,
-      contentBg: BRAND.white,
-    },
-    Input: { paddingBlock: 6 },
-    Select: { optionSelectedBg: BRAND.surface },
-    Tag: { defaultBg: BRAND.surface, defaultColor: BRAND.textSecondary },
-    Form: { labelColor: BRAND.textSecondary, labelFontSize: 12, itemMarginBottom: 16 },
-  },
-};
+  };
+}
+
+export const antdTheme = buildAntdTheme('light');
 
 export default antdTheme;

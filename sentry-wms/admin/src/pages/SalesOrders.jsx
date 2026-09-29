@@ -893,9 +893,9 @@ export default function SalesOrders() {
           style={{
             margin: '0 0 12px 0',
             padding: '8px 12px',
-            background: 'var(--success-bg, #e8f5e9)',
-            color: 'var(--success, #2e7d32)',
-            border: '1px solid var(--success, #2e7d32)',
+            background: 'var(--success-bg)',
+            color: 'var(--success)',
+            border: '1px solid var(--success)',
             borderRadius: 4,
             fontSize: 13,
           }}
@@ -989,7 +989,7 @@ export default function SalesOrders() {
             <section className="section">
               <div style={{
                 padding: 10,
-                borderLeft: '3px solid #b87333', backgroundColor: '#fdf6ed',
+                borderLeft: '3px solid var(--copper)', backgroundColor: 'var(--warning-bg)',
                 whiteSpace: 'pre-wrap',
               }}>
                 <div style={{
@@ -1685,7 +1685,7 @@ export default function SalesOrders() {
             {(willUnship || willUnpack) && (
               <div style={{
                 padding: 10, marginBottom: 12,
-                borderLeft: '3px solid var(--copper)', backgroundColor: '#fdf6ed',
+                borderLeft: '3px solid var(--copper)', backgroundColor: 'var(--warning-bg)',
               }}>
                 <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--copper)', letterSpacing: 0.4, marginBottom: 4 }}>
                   SIDE EFFECTS

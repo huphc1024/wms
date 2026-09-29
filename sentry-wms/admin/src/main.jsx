@@ -1,30 +1,25 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { AuthProvider } from './auth.jsx'
-import { WarehouseProvider } from './warehouse.jsx'
 import { LocaleProvider } from './i18n/locale.jsx'
-import { ConfigProvider } from 'antd'
-import viVN from 'antd/locale/vi_VN'
-import { antdTheme } from './theme/antdTheme.js'
-import App from './App.jsx'
+import { ThemeProvider, applyMode, initialMode } from './theme/theme.jsx'
+import ThemedApp from './ThemedApp.jsx'
 import './App.css'
+
+// Set the mode before the first render rather than in an effect after it,
+// so a dark-mode operator does not get a white page for a frame. An
+// inline script in index.html would be earlier still, but the API serves
+// a content security policy and this is close enough: nothing is painted
+// until this module runs anyway.
+applyMode(initialMode())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
       <LocaleProvider>
-        {/* antd ships its own Vietnamese strings for the bits a page never
-            writes by hand -- pagination, empty states, date pickers. That
-            is the proper fix for the half of the UI that ContentTranslator
-            could only reach by walking the DOM. */}
-        <ConfigProvider theme={antdTheme} locale={viVN}>
-          <AuthProvider>
-            <WarehouseProvider>
-              <App />
-            </WarehouseProvider>
-          </AuthProvider>
-        </ConfigProvider>
+        <ThemeProvider>
+          <ThemedApp />
+        </ThemeProvider>
       </LocaleProvider>
     </BrowserRouter>
   </StrictMode>

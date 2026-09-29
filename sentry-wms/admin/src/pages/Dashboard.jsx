@@ -488,7 +488,7 @@ const styles = {
     maxWidth: 800,
   },
   card: (expanded) => ({
-    background: 'var(--card-bg, #fff)',
+    background: 'var(--panel)',
     border: '1px solid var(--border)',
     borderRadius: 8,
     padding: 16,
@@ -882,7 +882,7 @@ function ShipTodayBubble({ row, onClick }) {
     border: needToShip > 0
       ? '2px solid var(--accent)'
       : '1px solid var(--border-dark)',
-    background: 'var(--white)',
+    background: 'var(--panel)',
     fontFamily: 'inherit',
     textAlign: 'center',
   };

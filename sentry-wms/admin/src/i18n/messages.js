@@ -5,6 +5,8 @@ export const messages = {
     'lang.en': 'EN',
     'lang.vi': 'VI',
     'lang.label': 'Language',
+    'theme.toDark': 'Switch to dark mode',
+    'theme.toLight': 'Switch to light mode',
 
     // Nav groups
     'nav.floor': 'Floor',
@@ -411,6 +413,8 @@ export const messages = {
     'lang.en': 'EN',
     'lang.vi': 'VI',
     'lang.label': 'Ngôn ngữ',
+    'theme.toDark': 'Chuyển sang chế độ tối',
+    'theme.toLight': 'Chuyển sang chế độ sáng',
 
     'nav.floor': 'Sàn kho',
     'nav.inbound': 'Nhập kho',

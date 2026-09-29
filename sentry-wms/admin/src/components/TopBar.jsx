@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth.jsx';
 import { useWarehouse } from '../warehouse.jsx';
 import { useLocale } from '../i18n/locale.jsx';
+import { useTheme } from '../theme/theme.jsx';
 import { api } from '../api.js';
 import { BRAND_NAME } from '../brand.js';
 
@@ -36,6 +37,7 @@ export default function TopBar({ forced = false }) {
   const { user, logout } = useAuth();
   const { warehouses, warehouseId, warehouse, setWarehouseId } = useWarehouse();
   const { locale, setLocale, t } = useLocale();
+  const { isDark, toggleMode } = useTheme();
   const navigate = useNavigate();
   const [showMenu, setShowMenu] = useState(false);
   const [showWhPicker, setShowWhPicker] = useState(false);
@@ -222,12 +224,12 @@ export default function TopBar({ forced = false }) {
         {searchOpen && searchQuery.trim().length >= 2 && (
           <div className="topbar-wh-dropdown" style={{ minWidth: 320, maxHeight: 360, overflowY: 'auto' }}>
             {searchLoading && (
-              <div className="topbar-wh-option" style={{ color: 'rgba(255,255,255,0.5)', cursor: 'default' }}>
+              <div className="topbar-wh-option" style={{ color: 'var(--chrome-text-muted)', cursor: 'default' }}>
                 {t('common.searching')}
               </div>
             )}
             {!searchLoading && searchResults.length === 0 && (
-              <div className="topbar-wh-option" style={{ color: 'rgba(255,255,255,0.5)', cursor: 'default' }}>
+              <div className="topbar-wh-option" style={{ color: 'var(--chrome-text-muted)', cursor: 'default' }}>
                 {t('topbar.noMatches')}
               </div>
             )}
@@ -268,6 +270,16 @@ export default function TopBar({ forced = false }) {
           >
             EN
           </button>
+          <button
+            type="button"
+            className="topbar-theme-btn"
+            onClick={toggleMode}
+            aria-pressed={isDark}
+            title={t(isDark ? 'theme.toLight' : 'theme.toDark')}
+            aria-label={t(isDark ? 'theme.toLight' : 'theme.toDark')}
+          >
+            {isDark ? '☀' : '☽'}
+          </button>
         </div>
       )}
       <div className="topbar-user" ref={menuRef} style={{ position: 'relative' }}>
@@ -277,8 +289,8 @@ export default function TopBar({ forced = false }) {
         {showMenu && (
           <div className="topbar-dropdown">
             <div className="topbar-dropdown-header">
-              <div style={{ fontWeight: 600, fontSize: 13, color: '#fdf4e3' }}>{user?.full_name || user?.username}</div>
-              <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.5)' }}>{user?.role}</div>
+              <div style={{ fontWeight: 600, fontSize: 13, color: 'var(--chrome-text)' }}>{user?.full_name || user?.username}</div>
+              <div style={{ fontSize: 11, color: 'var(--chrome-text-muted)' }}>{user?.role}</div>
             </div>
             <div className="topbar-dropdown-divider" />
             <button className="topbar-dropdown-item" onClick={logout}>

@@ -166,7 +166,7 @@ export default function Adjustments() {
         <h3>Create Adjustment</h3>
 
         {success && <div className="alert alert-success" style={{ marginBottom: 12, padding: '8px 12px', background: '#d4edda', color: '#155724', borderRadius: 8 }}>{success}</div>}
-        {error && <div className="alert alert-error" style={{ marginBottom: 12, padding: '8px 12px', background: '#f8d7da', color: '#842029', borderRadius: 8 }}>{error}</div>}
+        {error && <div className="alert alert-error" style={{ marginBottom: 12, padding: '8px 12px', background: 'var(--danger-bg)', color: 'var(--danger)', borderRadius: 8 }}>{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-row">
@@ -314,7 +314,7 @@ const dropdownStyle = {
   right: 0,
   maxHeight: 200,
   overflowY: 'auto',
-  background: '#fff',
+  background: 'var(--panel)',
   border: '1px solid #ddd',
   borderRadius: 8,
   boxShadow: '0 4px 12px rgba(0,0,0,0.1)',

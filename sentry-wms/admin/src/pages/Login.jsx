@@ -92,8 +92,8 @@ export default function Login() {
             role="status"
             className="login-success"
             style={{
-              background: 'var(--success-bg, #e6f3ea)',
-              color: 'var(--success, #0f5132)',
+              background: 'var(--success-bg)',
+              color: 'var(--success)',
               padding: '10px 14px',
               borderRadius: 6,
               marginBottom: 16,

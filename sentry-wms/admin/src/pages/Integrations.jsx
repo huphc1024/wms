@@ -175,7 +175,7 @@ export default function Integrations() {
         )}
 
         {selectedConnector && (
-          <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 16, background: 'var(--card-bg)' }}>
+          <div style={{ border: '1px solid var(--border)', borderRadius: 8, padding: 16, background: 'var(--panel)' }}>
             <h4 style={{ marginTop: 0 }}>{selectedConnector.name}</h4>
             <p style={{ fontSize: 12, color: '#666' }}>
               Capabilities: {selectedConnector.capabilities.join(', ')}

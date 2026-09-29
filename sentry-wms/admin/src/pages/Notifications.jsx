@@ -95,9 +95,9 @@ function TestSendOutcome({ outcome }) {
       style={{
         marginTop: 8,
         padding: '6px 10px',
-        background: ok ? 'var(--success-bg, #e8f5e9)' : 'var(--danger-bg, #fdecea)',
-        color: ok ? 'var(--success, #2e7d32)' : 'var(--danger, #c62828)',
-        border: `1px solid ${ok ? 'var(--success, #2e7d32)' : 'var(--danger, #c62828)'}`,
+        background: ok ? 'var(--success-bg)' : 'var(--danger-bg)',
+        color: ok ? 'var(--success)' : 'var(--danger)',
+        border: `1px solid ${ok ? 'var(--success)' : 'var(--danger)'}`,
         borderRadius: 4,
         fontSize: 12,
         whiteSpace: 'pre-wrap',
@@ -397,9 +397,9 @@ export default function Notifications() {
           style={{
             margin: '0 0 12px 0',
             padding: '8px 12px',
-            background: 'var(--success-bg, #e8f5e9)',
-            color: 'var(--success, #2e7d32)',
-            border: '1px solid var(--success, #2e7d32)',
+            background: 'var(--success-bg)',
+            color: 'var(--success)',
+            border: '1px solid var(--success)',
             borderRadius: 4,
             fontSize: 13,
           }}
