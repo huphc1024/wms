@@ -132,10 +132,27 @@ describe('theme contrast', () => {
     expect(contrast(DARK.onAccent, DARK.accent)).toBeGreaterThanOrEqual(AA);
   });
 
-  it('keeps the status colours readable on the surface behind them', () => {
+  it('keeps the status colours readable on every surface they land on', () => {
+    // Not just the panel. A status colour is mostly seen inside a tag,
+    // on its own tint, and on the fill behind a table header -- and
+    // checking only the panel is how a warning at 4.43:1 on its own
+    // amber tint went unnoticed until the handheld's palette was tested
+    // against the same rule.
     for (const key of ['success', 'warning', 'danger', 'info', 'accent']) {
-      expect(contrast(LIGHT[key], LIGHT.panel), `light ${key}`).toBeGreaterThanOrEqual(AA);
-      expect(contrast(DARK[key], DARK.panel), `dark ${key}`).toBeGreaterThanOrEqual(AA);
+      for (const surface of ['panel', 'surface', 'bg']) {
+        expect(contrast(LIGHT[key], LIGHT[surface]), `light ${key} on ${surface}`)
+          .toBeGreaterThanOrEqual(AA);
+        expect(contrast(DARK[key], DARK[surface]), `dark ${key} on ${surface}`)
+          .toBeGreaterThanOrEqual(AA);
+      }
+    }
+  });
+
+  it('keeps a status colour readable on its own tint', () => {
+    for (const key of ['success', 'warning', 'danger', 'info']) {
+      const tint = `--${key}-bg`;
+      expect(contrast(LIGHT[key], lightCss[tint]), `light ${key}`).toBeGreaterThanOrEqual(AA);
+      expect(contrast(DARK[key], darkCss[tint]), `dark ${key}`).toBeGreaterThanOrEqual(AA);
     }
   });
 });

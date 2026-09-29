@@ -285,7 +285,7 @@
 :root {
   color-scheme: light;
 
-  --accent: #A85F20;
+  --accent: #9C5718;
   --accent-hover: #8F4F18;
   /* Label colour on top of an accent fill. */
   --on-accent: #FFFFFF;
@@ -312,7 +312,7 @@
 
   --success: #1F6F3C;
   --success-bg: #E7F3EB;
-  --warning: #8A6D1B;
+  --warning: #806316;
   --warning-bg: #FBF3DE;
   --danger: #8E2715;
   --danger-bg: #FAE7E4;
@@ -350,7 +350,7 @@
   /* The ring antd draws around a focused control. Repeated here so a
      hand-written .form-input and an <Input> look the same when tabbed
      to; the alpha matches antd's controlOutline. */
-  --focus-ring: 0 0 0 2px rgba(168, 95, 32, 0.14);
+  --focus-ring: 0 0 0 2px rgba(156, 87, 24, 0.14);
   /* antd's control height and line-height for the middle / small sizes.
      Hand-written controls sit in the same rows as antd ones, so they
      have to agree on height or every toolbar looks ragged. */
@@ -404,7 +404,7 @@
      against a dark panel: #C4722A only manages 4.3:1 there, under the
      4.5:1 small text needs. On a copper fill the label goes dark rather
      than white, for the same reason in reverse. */
-  --accent: #CC7B31;
+  --accent: #D6883F;
   --accent-hover: #E09A55;
   --on-accent: #1A1A19;
 
@@ -425,7 +425,7 @@
   --success-bg: #1B2E20;
   --warning: #D4AA3A;
   --warning-bg: #2E2715;
-  --danger: #E0705C;
+  --danger: #E57A66;
   --danger-bg: #331C18;
   --info: #5FA8D8;
   --info-bg: #16262F;

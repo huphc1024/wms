@@ -137,7 +137,7 @@ export default function PickScanScreen({ navigation }) {
   if (loading) {
     return (
       <View style={styles.loadingScreen}>
-        <ActivityIndicator size="large" color={colors.accentRed} />
+        <ActivityIndicator size="large" color={colors.accent} />
         <Text style={styles.loadingText}>
           Building pick path for {orders.length} order{orders.length !== 1 ? 's' : ''}...
         </Text>
@@ -216,10 +216,10 @@ export default function PickScanScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   badge: {
-    backgroundColor: colors.accentRed, borderRadius: 10,
+    backgroundColor: colors.accent, borderRadius: 10,
     paddingHorizontal: 8, paddingVertical: 2, minWidth: 24, alignItems: 'center',
   },
-  badgeText: { color: '#FFFFFF', fontFamily: fonts.mono, fontSize: 12, fontWeight: '700' },
+  badgeText: { color: colors.background, fontFamily: fonts.mono, fontSize: 12, fontWeight: '700' },
   soNumber: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
   orderDetail: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   loadingScreen: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background, padding: 32 },

@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderRadius: radii.card,
     borderWidth: 1.5,
-    borderColor: colors.accentRed,
+    borderColor: colors.danger,
     padding: 20,
     width: '100%',
     maxWidth: 420,
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
     letterSpacing: 0.5,
-    color: colors.accentRed,
+    color: colors.danger,
     textAlign: 'center',
     marginBottom: 8,
   },
@@ -84,7 +84,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 4,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border || '#333',
+    borderBottomColor: colors.border || colors.textPrimary,
   },
   soNumber: {
     fontFamily: fonts.mono,
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   buttonContinue: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.danger,
   },
   buttonContinueText: {
     color: colors.cream,

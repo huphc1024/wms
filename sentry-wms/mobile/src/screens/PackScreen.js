@@ -238,14 +238,14 @@ const styles = StyleSheet.create({
   customer: { fontSize: 13, color: colors.textMuted, marginTop: 2 },
   memoBlock: {
     borderWidth: 1, borderColor: colors.warning, borderRadius: radii.badge,
-    padding: 10, marginBottom: 16, backgroundColor: '#fdf6ed',
+    padding: 10, marginBottom: 16, backgroundColor: colors.accentBg,
   },
   memoLabel: {
     fontFamily: fonts.mono, fontSize: 10, fontWeight: '700',
     color: colors.warning, letterSpacing: 0.6, marginBottom: 4,
   },
   memoText: { fontSize: 13, color: colors.textPrimary, lineHeight: 18 },
-  itemRowComplete: { borderColor: colors.success, backgroundColor: '#f0f9f0' },
+  itemRowComplete: { borderColor: colors.success, backgroundColor: colors.successBg },
   itemQty: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   itemQtyText: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
   itemQtyComplete: { color: colors.success },
@@ -259,9 +259,9 @@ const styles = StyleSheet.create({
   detailValue: { fontFamily: fonts.mono, fontSize: 13, color: colors.textPrimary, textAlign: 'right', flex: 1, marginLeft: 12 },
   detailItemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, paddingLeft: 8 },
   detailItemSku: { fontFamily: fonts.mono, fontSize: 12, color: colors.textPrimary },
-  detailItemQty: { fontFamily: fonts.mono, fontSize: 12, fontWeight: '700', color: colors.accentRed },
+  detailItemQty: { fontFamily: fonts.mono, fontSize: 12, fontWeight: '700', color: colors.accent },
   manualPackBtn: {
-    backgroundColor: colors.accentRed, borderRadius: radii.badge,
+    backgroundColor: colors.accent, borderRadius: radii.badge,
     paddingHorizontal: 10, paddingVertical: 4, minHeight: 28,
     alignItems: 'center', justifyContent: 'center',
   },

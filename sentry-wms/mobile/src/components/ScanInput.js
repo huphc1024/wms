@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   disabled: {
-    backgroundColor: '#f0ede6',
+    backgroundColor: colors.cardBg,
     borderColor: colors.cardBorder,
   },
   input: {
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   },
   cameraBtn: {
     marginLeft: 8,
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: radii.small,
     paddingHorizontal: 10,
     paddingVertical: 8,

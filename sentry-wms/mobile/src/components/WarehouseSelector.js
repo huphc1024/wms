@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBg,
   },
   itemSelected: {
-    borderColor: colors.accentRed,
+    borderColor: colors.accent,
     borderWidth: 1.5,
     backgroundColor: colors.background,
   },
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.3,
   },
   codeSelected: {
-    color: colors.accentRed,
+    color: colors.accent,
   },
   name: {
     fontSize: 13,

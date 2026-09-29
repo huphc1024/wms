@@ -650,7 +650,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.copper, borderRadius: 10,
     paddingHorizontal: 8, paddingVertical: 2, minWidth: 24, alignItems: 'center',
   },
-  badgeText: { color: '#FFFFFF', fontFamily: fonts.mono, fontSize: 12, fontWeight: '700' },
+  badgeText: { color: colors.background, fontFamily: fonts.mono, fontSize: 12, fontWeight: '700' },
 
   // Load phase
   queueSku: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
@@ -672,11 +672,11 @@ const styles = StyleSheet.create({
   expiryBanner: {
     alignSelf: 'flex-start', marginTop: 7, paddingHorizontal: 8, paddingVertical: 5,
     borderRadius: radii.badge, borderWidth: 1, borderColor: colors.warning,
-    backgroundColor: '#FEF3D7',
+    backgroundColor: colors.warningBg,
   },
-  expiryBannerDanger: { borderColor: colors.danger, backgroundColor: '#F8E9E6' },
+  expiryBannerDanger: { borderColor: colors.danger, backgroundColor: colors.accentBg },
   expiryBannerText: {
-    fontFamily: fonts.mono, fontSize: 10, fontWeight: '700', color: '#7C4618',
+    fontFamily: fonts.mono, fontSize: 10, fontWeight: '700', color: colors.accent,
   },
 
   suggestCard: {

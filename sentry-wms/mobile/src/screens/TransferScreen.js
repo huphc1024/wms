@@ -228,9 +228,9 @@ const styles = StyleSheet.create({
   steps: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
   stepItem: { alignItems: 'center', flex: 1 },
   stepDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.cardBorder, marginBottom: 2 },
-  stepDotActive: { backgroundColor: colors.accentRed },
+  stepDotActive: { backgroundColor: colors.accent },
   stepLabel: { fontFamily: fonts.mono, fontSize: 8, color: colors.textMuted, letterSpacing: 0.3, textAlign: 'center' },
-  stepLabelActive: { color: colors.accentRed, fontWeight: '700' },
+  stepLabelActive: { color: colors.accent, fontWeight: '700' },
   infoCard: {
     backgroundColor: colors.cardBg, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: radii.card,
     padding: 8, marginBottom: 8,

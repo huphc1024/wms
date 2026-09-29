@@ -835,7 +835,7 @@ export default function ReceiveScreen({ navigation, route }) {
                 {stagingBins.map((bin) => (
                   <TouchableOpacity
                     key={bin.bin_id}
-                    style={[listStyles.row, { padding: 10, marginBottom: 4 }, bin.bin_id === receivingBinId && { borderColor: colors.accentRed }]}
+                    style={[listStyles.row, { padding: 10, marginBottom: 4 }, bin.bin_id === receivingBinId && { borderColor: colors.accent }]}
                     onPress={() => {
                       setReceivingBinId(bin.bin_id);
                       setReceivingBinCode(bin.bin_code);
@@ -904,10 +904,10 @@ export default function ReceiveScreen({ navigation, route }) {
 
 const styles = StyleSheet.create({
   badge: {
-    backgroundColor: colors.accentRed, borderRadius: 10,
+    backgroundColor: colors.accent, borderRadius: 10,
     paddingHorizontal: 8, paddingVertical: 2, minWidth: 24, alignItems: 'center',
   },
-  badgeText: { color: '#FFFFFF', fontFamily: fonts.mono, fontSize: 12, fontWeight: '700' },
+  badgeText: { color: colors.background, fontFamily: fonts.mono, fontSize: 12, fontWeight: '700' },
 
   // Phase 1: PO queue
   poNumber: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
@@ -924,16 +924,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBorder, borderRadius: radii.badge,
     paddingHorizontal: 8, paddingVertical: 2,
   },
-  modeBadgeTurbo: { backgroundColor: colors.accentRed },
+  modeBadgeTurbo: { backgroundColor: colors.accent },
   modeBadgeText: { fontFamily: fonts.mono, fontSize: 10, fontWeight: '700', color: colors.cream, letterSpacing: 0.5 },
   turboCard: {
-    backgroundColor: '#f0f9f0', borderWidth: 1, borderColor: colors.success, borderRadius: radii.card,
+    backgroundColor: colors.successBg, borderWidth: 1, borderColor: colors.success, borderRadius: radii.card,
     padding: 12, marginBottom: 16, alignItems: 'center',
   },
   turboText: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '600', color: colors.success },
   turboPending: { fontFamily: fonts.mono, fontSize: 11, color: colors.textMuted, marginTop: 4 },
   receiveCard: {
-    borderWidth: 1.5, borderColor: colors.accentRed, borderRadius: radii.card,
+    borderWidth: 1.5, borderColor: colors.accent, borderRadius: radii.card,
     padding: 12, marginBottom: 10,
   },
   expectedText: { fontFamily: fonts.mono, fontSize: 12, color: colors.textMuted, marginTop: 6 },
@@ -964,11 +964,11 @@ const styles = StyleSheet.create({
   expiryBanner: {
     alignSelf: 'flex-start', marginTop: 7, marginBottom: 8,
     paddingHorizontal: 8, paddingVertical: 5, borderRadius: radii.badge,
-    borderWidth: 1, borderColor: colors.warning, backgroundColor: '#FEF3D7',
+    borderWidth: 1, borderColor: colors.warning, backgroundColor: colors.warningBg,
   },
-  expiryBannerDanger: { borderColor: colors.danger, backgroundColor: '#F8E9E6' },
+  expiryBannerDanger: { borderColor: colors.danger, backgroundColor: colors.accentBg },
   expiryBannerText: {
-    fontFamily: fonts.mono, fontSize: 10, fontWeight: '700', color: '#7C4618',
+    fontFamily: fonts.mono, fontSize: 10, fontWeight: '700', color: colors.accent,
   },
   expiryBannerDangerText: { color: colors.danger },
   qtyRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 12 },
@@ -976,7 +976,7 @@ const styles = StyleSheet.create({
   lineQtyPending: { color: colors.copper },
   lineRowDone: { borderColor: colors.success },
   textDone: { color: colors.success },
-  textPending: { color: colors.accentRed },
+  textPending: { color: colors.danger },
 
   // PO complete within receiving phase
   poCompleteCard: { alignItems: 'center', paddingVertical: 24 },
@@ -1011,7 +1011,7 @@ const styles = StyleSheet.create({
   confirmTitle: { fontFamily: fonts.mono, fontSize: 16, fontWeight: '700', color: colors.textPrimary, marginBottom: 8 },
   confirmMessage: { fontFamily: fonts.mono, fontSize: 13, color: colors.textMuted, lineHeight: 20 },
   confirmButton: {
-    backgroundColor: colors.accentRed, borderRadius: radii.button,
+    backgroundColor: colors.accent, borderRadius: radii.button,
     paddingVertical: 12, alignItems: 'center',
   },
   confirmButtonText: { fontFamily: fonts.mono, fontSize: 13, fontWeight: '700', color: colors.cream, letterSpacing: 0.5 },

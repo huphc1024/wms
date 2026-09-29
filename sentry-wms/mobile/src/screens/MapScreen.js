@@ -153,7 +153,7 @@ export default function MapScreen({ navigation, route }) {
         )}
 
         {loading ? (
-          <ActivityIndicator size="large" color={colors.accentRed} style={{ marginTop: 32 }} />
+          <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 32 }} />
         ) : (
           zones.map((zone) => (
             <TouchableOpacity
@@ -222,8 +222,8 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   expiryPanel: {
-    backgroundColor: '#FFF8E7',
-    borderColor: '#E9B949',
+    backgroundColor: colors.warningBg,
+    borderColor: colors.warning,
     borderWidth: 1,
     borderRadius: radii.card,
     padding: 12,
@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 11,
     fontWeight: '700',
-    color: '#9A6700',
+    color: colors.warning,
     marginBottom: 8,
   },
   expiryRow: {
@@ -241,13 +241,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderTopWidth: 1,
-    borderTopColor: '#F0D98A',
+    borderTopColor: colors.warning,
     paddingVertical: 8,
   },
   expiryPallet: { fontFamily: fonts.mono, fontSize: 10, fontWeight: '700', color: colors.textPrimary },
   expiryLocation: { fontFamily: fonts.mono, fontSize: 9, color: colors.textMuted, marginTop: 2 },
-  expiryDays: { fontFamily: fonts.mono, fontSize: 9, fontWeight: '700', color: '#9A6700' },
-  expiryDaysCritical: { color: colors.accentRed },
+  expiryDays: { fontFamily: fonts.mono, fontSize: 9, fontWeight: '700', color: colors.warning },
+  expiryDaysCritical: { color: colors.danger },
   zoneCard: {
     backgroundColor: colors.cardBg,
     borderWidth: 1,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 13,
     fontWeight: '700',
-    color: colors.accentRed,
+    color: colors.accent,
   },
   zoneName: {
     fontFamily: fonts.mono,

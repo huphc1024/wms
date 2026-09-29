@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   primaryBtn: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: radii.button,
     paddingHorizontal: 20,
     paddingVertical: 12,

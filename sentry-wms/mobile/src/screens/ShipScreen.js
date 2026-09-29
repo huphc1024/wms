@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   statusLabel: { fontFamily: fonts.mono, fontSize: 12, color: colors.success, letterSpacing: 0.3, marginTop: 4 },
   memoBlock: {
     borderWidth: 1, borderColor: colors.warning, borderRadius: radii.badge,
-    padding: 10, marginBottom: 16, backgroundColor: '#fdf6ed',
+    padding: 10, marginBottom: 16, backgroundColor: colors.accentBg,
   },
   memoLabel: {
     fontFamily: fonts.mono, fontSize: 10, fontWeight: '700',
@@ -295,14 +295,14 @@ const styles = StyleSheet.create({
   pickerOption: {
     padding: 14, borderRadius: radii.card, borderWidth: 1, borderColor: colors.cardBorder, marginBottom: 8,
   },
-  pickerOptionActive: { borderColor: colors.accentRed, backgroundColor: '#fdf6f4' },
+  pickerOptionActive: { borderColor: colors.accent, backgroundColor: colors.accentBg },
   pickerOptionText: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '600', color: colors.textPrimary },
-  pickerOptionTextActive: { color: colors.accentRed },
+  pickerOptionTextActive: { color: colors.accent },
   tapHint: { fontFamily: fonts.mono, fontSize: 10, color: colors.textPlaceholder, marginTop: 2 },
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.cardBorder },
   detailLabel: { fontFamily: fonts.mono, fontSize: 11, fontWeight: '600', color: colors.textMuted, letterSpacing: 0.3 },
   detailValue: { fontFamily: fonts.mono, fontSize: 13, color: colors.textPrimary, textAlign: 'right', flex: 1, marginLeft: 12 },
   detailItemRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, paddingLeft: 8 },
   detailItemSku: { fontFamily: fonts.mono, fontSize: 12, color: colors.textPrimary },
-  detailItemQty: { fontFamily: fonts.mono, fontSize: 12, fontWeight: '700', color: colors.accentRed },
+  detailItemQty: { fontFamily: fonts.mono, fontSize: 12, fontWeight: '700', color: colors.accent },
 });

@@ -229,8 +229,8 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   palletCardActive: {
-    borderColor: colors.accentRed,
-    backgroundColor: '#F8EEEA',
+    borderColor: colors.accent,
+    backgroundColor: colors.accentBg,
   },
   palletId: {
     fontFamily: fonts.mono,
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 14,
     fontWeight: '700',
-    color: colors.accentRed,
+    color: colors.accent,
   },
   palletName: {
     fontFamily: fonts.mono,
@@ -272,11 +272,11 @@ const styles = StyleSheet.create({
     marginTop: 7,
   },
   expiryBadgeDanger: {
-    backgroundColor: '#F8E9E6',
-    borderColor: '#C96755',
+    backgroundColor: colors.accentBg,
+    borderColor: colors.danger,
   },
   expiryBadgeWarning: {
-    backgroundColor: '#FEF3D7',
+    backgroundColor: colors.warningBg,
     borderColor: colors.copper,
   },
   expiryBadgeText: {
@@ -285,7 +285,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   expiryBadgeDangerText: { color: colors.danger },
-  expiryBadgeWarningText: { color: '#7C4618' },
+  expiryBadgeWarningText: { color: colors.accent },
   expiryInline: {
     fontFamily: fonts.mono,
     fontSize: 9,

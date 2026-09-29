@@ -352,11 +352,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cardBorder, borderRadius: radii.badge,
     paddingHorizontal: 8, paddingVertical: 2,
   },
-  modeBadgeTurbo: { backgroundColor: colors.accentRed },
+  modeBadgeTurbo: { backgroundColor: colors.accent },
   modeBadgeText: { fontFamily: fonts.mono, fontSize: 10, fontWeight: '700', color: colors.cream, letterSpacing: 0.5 },
 
   turboCard: {
-    backgroundColor: '#f0f9f0', borderWidth: 1, borderColor: colors.success, borderRadius: radii.card,
+    backgroundColor: colors.successBg, borderWidth: 1, borderColor: colors.success, borderRadius: radii.card,
     padding: 10, marginBottom: 10, alignItems: 'center',
   },
   turboText: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '600', color: colors.success },
@@ -380,7 +380,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.copper, borderRadius: 4,
     paddingHorizontal: 5, paddingVertical: 1, marginLeft: 6,
   },
-  unexpectedBadgeText: { fontFamily: fonts.mono, fontSize: 8, fontWeight: '700', color: '#FFFFFF', letterSpacing: 0.5 },
+  unexpectedBadgeText: { fontFamily: fonts.mono, fontSize: 8, fontWeight: '700', color: colors.background, letterSpacing: 0.5 },
   expectedText: { fontFamily: fonts.mono, fontSize: 10, color: colors.textMuted, marginTop: 2 },
 
   doneSection: { alignItems: 'center', paddingVertical: 32 },

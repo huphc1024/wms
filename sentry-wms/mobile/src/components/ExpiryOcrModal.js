@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     borderRadius: radii.button,
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     paddingHorizontal: 20,
     paddingVertical: 12,
   },
@@ -177,7 +177,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: 16,
     borderRadius: radii.button,
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
   },
   captureButtonText: {
     color: colors.cream,

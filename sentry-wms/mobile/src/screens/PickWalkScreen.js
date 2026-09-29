@@ -218,7 +218,7 @@ export default function PickWalkScreen({ navigation, route }) {
         </View>
       ) : !task ? (
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={colors.accentRed} />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       ) : (
         <ScrollView style={screenStyles.content} contentContainerStyle={screenStyles.contentInner} keyboardShouldPersistTaps="handled">
@@ -567,7 +567,7 @@ const styles = StyleSheet.create({
   roundCompleteDetail: { fontSize: 15, color: colors.textMuted },
 
   binCard: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: radii.heroCard,
     padding: 14, marginBottom: 10, alignItems: 'center',
   },
@@ -584,14 +584,14 @@ const styles = StyleSheet.create({
   sku: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '700', color: colors.textPrimary },
   itemName: { fontSize: 12, color: colors.textMuted, marginTop: 2 },
   qtySection: { alignItems: 'flex-end' },
-  qty: { fontFamily: fonts.mono, fontSize: 30, fontWeight: '700', color: colors.accentRed },
+  qty: { fontFamily: fonts.mono, fontSize: 30, fontWeight: '700', color: colors.accent },
 
   itemDivider: { height: 1, backgroundColor: colors.cardBorder, marginVertical: 12 },
   scanProgress: {},
   scanProgressLabel: { fontFamily: fonts.mono, fontSize: 9, fontWeight: '600', color: colors.textMuted },
   scanProgressCount: { fontFamily: fonts.mono, fontSize: 14, fontWeight: '700', color: colors.textPrimary, marginTop: 2 },
   progressBar: { height: 4, backgroundColor: colors.cardBorder, borderRadius: 2, marginTop: 8 },
-  progressFill: { height: 4, backgroundColor: colors.accentRed, borderRadius: 2 },
+  progressFill: { height: 4, backgroundColor: colors.accent, borderRadius: 2 },
 
   nextCard: {
     backgroundColor: colors.cardBg, borderWidth: 1, borderColor: colors.cardBorder, borderRadius: radii.card,
@@ -602,7 +602,7 @@ const styles = StyleSheet.create({
   nextName: { fontSize: 11, color: colors.textMuted, marginTop: 1 },
   nextBinRow: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
   nextBinLabel: { fontFamily: fonts.mono, fontSize: 9, fontWeight: '600', color: colors.textMuted, letterSpacing: 0.3, marginRight: 6 },
-  nextBinCode: { fontFamily: fonts.mono, fontSize: 12, fontWeight: '700', color: colors.accentRed },
+  nextBinCode: { fontFamily: fonts.mono, fontSize: 12, fontWeight: '700', color: colors.accent },
   lastItemText: { fontFamily: fonts.mono, fontSize: 11, fontWeight: '600', color: colors.textMuted, textAlign: 'center', letterSpacing: 0.5 },
 
   shortPickText: {
@@ -623,14 +623,14 @@ const styles = StyleSheet.create({
     paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.cardBorder,
   },
   earlySubmitSku: { fontFamily: fonts.mono, fontSize: 13, color: colors.textPrimary },
-  earlySubmitQty: { fontFamily: fonts.mono, fontSize: 13, color: colors.accentRed },
+  earlySubmitQty: { fontFamily: fonts.mono, fontSize: 13, color: colors.accent },
 
   detailRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: colors.cardBorder },
   detailLabel: { fontFamily: fonts.mono, fontSize: 11, fontWeight: '600', color: colors.textMuted, letterSpacing: 0.3 },
   detailValue: { fontFamily: fonts.mono, fontSize: 13, color: colors.textPrimary, textAlign: 'right', flex: 1, marginLeft: 12 },
   detailOrderRow: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 4, paddingLeft: 8 },
   detailOrderSo: { fontFamily: fonts.mono, fontSize: 12, color: colors.textPrimary },
-  detailOrderQty: { fontFamily: fonts.mono, fontSize: 12, fontWeight: '700', color: colors.accentRed },
+  detailOrderQty: { fontFamily: fonts.mono, fontSize: 12, fontWeight: '700', color: colors.accent },
 
   completeSummary: { width: '100%', marginBottom: 32 },
   completeSummaryRow: {

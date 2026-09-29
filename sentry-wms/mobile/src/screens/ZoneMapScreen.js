@@ -42,7 +42,7 @@ export default function ZoneMapScreen({ navigation, route }) {
         <Text style={styles.hint}>Chọn dãy kệ (bay) để xem 4 tầng × 2 pallet</Text>
 
         {loading ? (
-          <ActivityIndicator size="large" color={colors.accentRed} style={{ marginTop: 32 }} />
+          <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 32 }} />
         ) : (
           racks.map((rack) => (
             <TouchableOpacity

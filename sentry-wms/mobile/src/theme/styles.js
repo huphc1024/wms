@@ -1,33 +1,54 @@
 import { Platform, StyleSheet } from 'react-native';
 
+/**
+ * One palette, shared with the two web apps.
+ *
+ * The values mirror admin/src/App.css and portal/src/App.css: copper
+ * accent on neutral stone, and brick red reserved for one meaning --
+ * destructive or failed. The app used to use brick as its accent, which
+ * made every primary button on the floor look like an error state.
+ *
+ * Copper here is the light-mode shade. #C4722A, the lighter one, carries
+ * only 3.6:1 against white, and a picker reads this screen at arm's
+ * length under warehouse lighting.
+ */
 export const colors = {
   // Brand
-  accentRed: '#8e2716',
-  copper: '#b87333',
-  cream: '#fdf4e3',
+  accent: '#9C5718',
+  accentHover: '#8F4F18',
+  onAccent: '#FFFFFF',
+  accentBg: '#F7EFE6',
+  copper: '#C4722A',
+  cream: '#FCF4E3',
 
   // Surfaces
-  background: '#ffffff',
-  cardBg: '#f7f3ec',
-  cardBorder: '#e0d9cc',
-  inputBg: '#f7f3ec',
-  inputBorder: '#d6cfc0',
+  background: '#FFFFFF',
+  canvas: '#F6F6F5',
+  cardBg: '#F1F1EF',
+  cardBorder: '#E3E2DF',
+  inputBg: '#F1F1EF',
+  inputBorder: '#CFCDC8',
 
   // Text
-  textPrimary: '#1a1a1a',
-  textSecondary: '#7a7060',
-  textMuted: '#999080',
-  textPlaceholder: '#b0a898',
+  textPrimary: '#1C1B19',
+  textSecondary: '#6E6B66',
+  textMuted: '#6E6B66',
+  textPlaceholder: '#9C9892',
 
   // Status
-  success: '#34a853',
-  warning: '#b87333',
-  danger: '#8e2716',
+  success: '#1F6F3C',
+  successBg: '#E7F3EB',
+  warning: '#806316',
+  warningBg: '#FBF3DE',
+  danger: '#8E2715',
+  dangerBg: '#FAE7E4',
+  info: '#1E5F8A',
+  infoBg: '#E4EFF6',
 
   // Utility
-  border: '#e0d9cc',
-  overlay: 'rgba(0,0,0,0.4)',
-  grayAccent: '#a09b91',
+  border: '#E3E2DF',
+  overlay: 'rgba(0, 0, 0, 0.45)',
+  grayAccent: '#9C9892',
 };
 
 export const radii = {
@@ -74,7 +95,7 @@ export const screenStyles = StyleSheet.create({
 // ── Shared buttons ───────────────────────────────────────────
 export const buttonStyles = StyleSheet.create({
   buttonPrimary: {
-    backgroundColor: colors.accentRed, borderRadius: radii.button,
+    backgroundColor: colors.accent, borderRadius: radii.button,
     paddingVertical: 14, alignItems: 'center', minHeight: 48,
   },
   buttonPrimaryText: {
@@ -196,7 +217,7 @@ export default StyleSheet.create({
   cardRed: {
     backgroundColor: colors.cardBg,
     borderWidth: 1.5,
-    borderColor: colors.accentRed,
+    borderColor: colors.accent,
     borderRadius: radii.card,
     padding: spacing.cardPadding,
     marginBottom: spacing.sectionGap,
@@ -204,7 +225,7 @@ export default StyleSheet.create({
 
   // ── Buttons ─────────────────────────────────────────────
   buttonPrimary: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: radii.button,
     paddingVertical: 14,
     paddingHorizontal: 24,
@@ -272,7 +293,7 @@ export default StyleSheet.create({
 
   // ── Badges ──────────────────────────────────────────────
   badge: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: 10,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -302,13 +323,13 @@ export default StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 30,
     fontWeight: '700',
-    color: colors.accentRed,
+    color: colors.accent,
   },
   qty: {
     fontFamily: fonts.mono,
     fontSize: 28,
     fontWeight: '700',
-    color: colors.accentRed,
+    color: colors.accent,
   },
   label: {
     fontFamily: fonts.mono,

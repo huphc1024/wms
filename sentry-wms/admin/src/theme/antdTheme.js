@@ -22,7 +22,7 @@ import { theme as antdAlgorithms } from 'antd';
  */
 
 export const LIGHT = {
-  accent: '#A85F20',
+  accent: '#9C5718',
   accentHover: '#8F4F18',
   onAccent: '#FFFFFF',
   copper: '#C4722A',
@@ -35,13 +35,13 @@ export const LIGHT = {
   border: '#E3E2DF',
   borderDark: '#CFCDC8',
   success: '#1F6F3C',
-  warning: '#8A6D1B',
+  warning: '#806316',
   danger: '#8E2715',
   info: '#1E5F8A',
 };
 
 export const DARK = {
-  accent: '#CC7B31',
+  accent: '#D6883F',
   accentHover: '#E09A55',
   onAccent: '#1A1A19',
   copper: '#C4722A',
@@ -55,7 +55,7 @@ export const DARK = {
   borderDark: '#47453F',
   success: '#5FBF7A',
   warning: '#D4AA3A',
-  danger: '#E0705C',
+  danger: '#E57A66',
   info: '#5FA8D8',
 };
 

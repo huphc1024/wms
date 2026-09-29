@@ -209,9 +209,9 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     alignItems: 'center',
   },
-  typeBtnActive: { borderColor: colors.accentRed, backgroundColor: '#F8EEEA' },
+  typeBtnActive: { borderColor: colors.accent, backgroundColor: colors.accentBg },
   typeText: { fontFamily: fonts.mono, fontSize: 12, color: colors.textSecondary, fontWeight: '600' },
-  typeTextActive: { color: colors.accentRed },
+  typeTextActive: { color: colors.accent },
   input: {
     borderWidth: 1,
     borderColor: colors.inputBorder,

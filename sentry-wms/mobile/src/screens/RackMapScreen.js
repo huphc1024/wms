@@ -137,7 +137,7 @@ export default function RackMapScreen({ navigation, route }) {
         )}
 
         {loading ? (
-          <ActivityIndicator size="large" color={colors.accentRed} style={{ marginTop: 32 }} />
+          <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 32 }} />
         ) : (
           <PalletSlotGrid
             levels={rack?.levels || []}

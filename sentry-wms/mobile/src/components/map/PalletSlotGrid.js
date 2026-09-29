@@ -4,11 +4,11 @@ import { colors, fonts, radii } from '../../theme/styles';
 import { getMostUrgentExpiry } from '../../utils/expiryStatus';
 
 const SLOT_COLORS = {
-  empty: { fill: '#F0EDE6', border: '#B8AA96', text: colors.textMuted },
-  partial: { fill: '#E8F5EA', border: '#2D7A3A', text: '#2D7A3A' },
-  full: { fill: '#D4EDDA', border: '#1E5631', text: '#1E5631' },
-  highlight: { fill: '#FEF3D7', border: colors.copper, text: colors.copper },
-  disabled: { fill: '#EFEFEF', border: '#CCC', text: '#AAA' },
+  empty: { fill: colors.cardBg, border: colors.grayAccent, text: colors.textMuted },
+  partial: { fill: colors.successBg, border: colors.success, text: colors.success },
+  full: { fill: colors.successBg, border: colors.success, text: colors.success },
+  highlight: { fill: colors.warningBg, border: colors.copper, text: colors.copper },
+  disabled: { fill: colors.cardBg, border: colors.textPlaceholder, text: colors.textPlaceholder },
 };
 
 function slotStyle(slot, selectMode) {
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   slotHighlight: { borderWidth: 2 },
-  slotFocused: { borderColor: colors.accentRed, borderWidth: 3 },
+  slotFocused: { borderColor: colors.accent, borderWidth: 3 },
   slotCode: {
     fontFamily: fonts.mono,
     fontSize: 10,

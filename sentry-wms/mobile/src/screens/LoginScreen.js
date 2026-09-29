@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 30,
     fontWeight: '700',
-    color: colors.accentRed,
+    color: colors.accent,
     letterSpacing: 2,
   },
   logoSubtext: {
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   loginButton: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: radii.button,
     paddingVertical: 14,
     alignItems: 'center',
@@ -322,7 +322,7 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
   },
   error: {
-    color: colors.accentRed,
+    color: colors.accent,
     fontSize: 13,
     textAlign: 'center',
     marginTop: 8,
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   modalErrorText: {
-    color: colors.accentRed,
+    color: colors.accent,
     fontSize: 12,
     marginBottom: 12,
   },
@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   },
   modalSaveBtn: {
     flex: 1,
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: radii.button,
     paddingVertical: 12,
     alignItems: 'center',

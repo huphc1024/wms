@@ -134,7 +134,7 @@ export default function WarehouseFloorPlan({
                   top: m(g.y_m),
                   width: m(g.w_m),
                   height: m(g.h_m),
-                  borderColor: highlighted ? colors.accentRed : '#94a3b8',
+                  borderColor: highlighted ? colors.accent : '#94a3b8',
                   backgroundColor: highlighted ? 'rgba(196, 30, 58, 0.12)' : 'rgba(255,255,255,0.92)',
                   transform: [{ rotate: `${g.rotation_deg || 0}deg` }],
                 },

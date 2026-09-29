@@ -31,7 +31,7 @@ const FUNCTIONS = [
 ];
 
 const ACCENT_COLORS = {
-  red: colors.accentRed,
+  red: colors.accent,
   copper: colors.copper,
   gray: colors.grayAccent,
 };
@@ -356,7 +356,7 @@ export default function HomeScreen({ navigation }) {
               secureTextEntry
               autoCapitalize="none"
             />
-            {pwError ? <Text style={{ color: colors.accentRed, fontSize: 12, marginBottom: 8 }}>{pwError}</Text> : null}
+            {pwError ? <Text style={{ color: colors.accent, fontSize: 12, marginBottom: 8 }}>{pwError}</Text> : null}
             {pwSuccess ? <Text style={{ color: colors.copper, fontSize: 12, marginBottom: 8 }}>{pwSuccess}</Text> : null}
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
               <TouchableOpacity
@@ -410,7 +410,7 @@ export default function HomeScreen({ navigation }) {
         <Text style={styles.operationsLabel}>OPERATIONS</Text>
 
         {initialLoading ? (
-          <ActivityIndicator size="large" color={colors.accentRed} style={{ marginTop: 32 }} />
+          <ActivityIndicator size="large" color={colors.accent} style={{ marginTop: 32 }} />
         ) : (
         <View style={styles.grid}>
           {visibleFunctions.map((fn, index) => {
@@ -467,7 +467,11 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.infoModalMessage}>{confirmModal.message}</Text>
             <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
               <TouchableOpacity
-                style={[styles.infoModalButton, { flex: 1, backgroundColor: confirmModal.confirmDestructive ? colors.accentRed : colors.accentRed }]}
+                /* Both arms of this used to be the same colour, so the
+                   destructive flag did nothing and a confirm that wipes
+                   a count looked exactly like one that does not. Brick
+                   now means destructive; copper means ordinary. */
+                style={[styles.infoModalButton, { flex: 1, backgroundColor: confirmModal.confirmDestructive ? colors.danger : colors.accent }]}
                 onPress={confirmModal.onConfirm}
               >
                 <Text style={styles.infoModalButtonText}>{confirmModal.confirmText}</Text>
@@ -522,7 +526,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 18,
     fontWeight: '700',
-    color: colors.accentRed,
+    color: colors.accent,
     letterSpacing: 4,
   },
   headerRight: {
@@ -547,7 +551,7 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
   },
   userAvatar: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: 8,
     width: 32,
     height: 32,
@@ -606,7 +610,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.mono,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.accentRed,
+    color: colors.accent,
     letterSpacing: 0.3,
   },
   content: {
@@ -750,8 +754,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   scanModeBtnActive: {
-    borderColor: colors.accentRed,
-    backgroundColor: '#fdf6f4',
+    borderColor: colors.accent,
+    backgroundColor: colors.accentBg,
   },
   scanModeBtnText: {
     fontFamily: fonts.mono,
@@ -761,7 +765,7 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   scanModeBtnTextActive: {
-    color: colors.accentRed,
+    color: colors.accent,
   },
   scanConfigHint: {
     fontSize: 11,
@@ -787,7 +791,7 @@ const styles = StyleSheet.create({
   },
   scanConfigDone: {
     marginTop: 20,
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: radii.button,
     paddingVertical: 12,
     alignItems: 'center',
@@ -823,7 +827,7 @@ const styles = StyleSheet.create({
     lineHeight: 20,
   },
   infoModalButton: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     borderRadius: radii.button,
     paddingVertical: 12,
     alignItems: 'center',

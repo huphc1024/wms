@@ -168,7 +168,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   scroll: { padding: 20, paddingTop: 60 },
   banner: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     padding: 14,
     borderRadius: radii.small,
     marginBottom: 20,
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   button: {
-    backgroundColor: colors.accentRed,
+    backgroundColor: colors.accent,
     padding: 14,
     borderRadius: radii.button,
     alignItems: 'center',
