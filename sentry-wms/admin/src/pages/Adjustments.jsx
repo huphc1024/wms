@@ -263,9 +263,9 @@ export default function Adjustments() {
       <div className="settings-section" style={{ marginTop: 24 }}>
         <h3>Recent Adjustments</h3>
         {loading ? (
-          <p style={{ color: '#888' }}>Loading...</p>
+          <p style={{ color: 'var(--text-secondary)' }}>Loading...</p>
         ) : adjustments.length === 0 ? (
-          <p style={{ color: '#888' }}>No adjustments found.</p>
+          <p style={{ color: 'var(--text-secondary)' }}>No adjustments found.</p>
         ) : (
           <div className="data-table-wrapper">
             <table className="data-table">

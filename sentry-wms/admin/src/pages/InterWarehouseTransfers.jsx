@@ -341,7 +341,7 @@ export default function InterWarehouseTransfers() {
             </thead>
             <tbody>
               {transfers.length === 0 && (
-                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 24, color: '#999' }}>No transfers found</td></tr>
+                <tr><td colSpan={7} style={{ textAlign: 'center', padding: 24, color: 'var(--text-secondary)' }}>No transfers found</td></tr>
               )}
               {transfers.map((t) => (
                 <tr key={t.transfer_id || t.id}>

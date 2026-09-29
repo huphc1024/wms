@@ -243,7 +243,7 @@ export default function PickingTickets() {
         >
           <div className="section-title" style={{ marginBottom: 0 }}>Orders ready to pick</div>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <label style={{ fontSize: 13, color: '#555' }}>Status</label>
+            <label style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Status</label>
             <select
               className="form-input"
               style={{ width: 'auto' }}
@@ -256,7 +256,7 @@ export default function PickingTickets() {
             </select>
             <label style={{
               display: 'flex', alignItems: 'center', gap: 6,
-              fontSize: 13, color: '#555', cursor: 'pointer',
+              fontSize: 13, color: 'var(--text-secondary)', cursor: 'pointer',
             }} title="Hide orders whose picking ticket has already been rendered (mig 064 printed_at)">
               <input
                 type="checkbox"

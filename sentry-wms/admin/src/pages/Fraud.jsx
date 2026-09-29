@@ -10,7 +10,7 @@ import PageHeader from '../components/PageHeader.jsx';
 function AddressSummary({ line1, line2, city, state, postalCode }) {
   const street = [line1, line2].filter(Boolean).join(', ');
   const cityLine = [city, state, postalCode].filter(Boolean).join(' ');
-  if (!street && !cityLine) return <span style={{ color: '#999' }}>(blank)</span>;
+  if (!street && !cityLine) return <span style={{ color: 'var(--text-secondary)' }}>(blank)</span>;
   return (
     <div style={{ fontSize: 12, lineHeight: 1.35 }}>
       {street && <div>{street}</div>}
@@ -50,7 +50,7 @@ function MemoCell({ soId, initial, onSaved }) {
         placeholder="CSR notes…"
         style={{ width: '100%', minWidth: 240, fontSize: 12, resize: 'vertical' }}
       />
-      {saving && <div style={{ fontSize: 11, color: '#666' }}>Saving…</div>}
+      {saving && <div style={{ fontSize: 11, color: 'var(--text-secondary)' }}>Saving…</div>}
       {error && <div className="form-error" style={{ fontSize: 11 }}>{error}</div>}
     </div>
   );

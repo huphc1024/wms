@@ -844,7 +844,7 @@ a {
 
 .data-tab {
   padding: 8px 16px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   font-family: inherit;
   color: var(--text-secondary);
@@ -984,10 +984,17 @@ a {
   overflow: hidden;
 }
 
+/* Seven tables are still written out by hand rather than through
+   DataTable -- the sales-order line items, the dashboard's activity
+   lists, the adjustment and transfer forms, the order-line editor. They
+   are laid out too specifically to go through a generic component, but
+   they sit on the same screens as antd tables, so these rules are
+   measured off a rendered <Table> rather than approximated: 14px text,
+   12px/8px cells, the same header fill and the same row rule. */
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .data-table thead {
@@ -995,17 +1002,17 @@ a {
 }
 
 .data-table th {
-  padding: 8px 12px;
+  padding: 12px 8px;
   text-align: left;
   font-weight: 600;
-  font-size: 12px;
+  font-size: 14px;
   color: var(--text-secondary);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .data-table td {
-  padding: 8px 12px;
+  padding: 12px 8px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
 }
@@ -1014,8 +1021,10 @@ a {
   border-bottom: none;
 }
 
+/* antd tints the row it is hovering; the old rule set it back to the
+   panel colour, which did nothing at all. */
 .data-table tbody tr:hover {
-  background: var(--panel);
+  background: var(--surface);
 }
 
 .data-table tbody tr.clickable {
@@ -1024,14 +1033,14 @@ a {
 
 .data-table .mono {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .table-empty {
   padding: 32px;
   text-align: center;
-  color: var(--text-tertiary);
-  font-size: 13px;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
 /* When a filter finds nothing, this line is the only thing on screen.
@@ -1062,21 +1071,59 @@ a {
 
 /* ── Status Tags ──────────────────────────────── */
 
+/* Shaped like antd's Tag rather than a pill: a 4px rectangle with a
+   border in a tint of its own hue. The pill read as a chip you could
+   click; these are labels, and the app now renders antd tags elsewhere,
+   so two shapes for one meaning was the thing to fix. */
 .tag {
   display: inline-block;
-  padding: 2px 8px;
-  font-size: 11px;
+  padding: 0 7px;
+  font-size: 12px;
+  line-height: 20px;
   font-weight: 600;
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
 }
 
-.tag-info { background: var(--info-bg); color: var(--info); }
-.tag-warning { background: var(--warning-bg); color: var(--warning); }
-.tag-purple { background: var(--purple-bg); color: var(--purple); }
-.tag-success { background: var(--success-bg); color: var(--success); }
-.tag-danger { background: var(--danger-bg); color: var(--danger); }
-.tag-gray { background: var(--surface); color: var(--text-tertiary); }
+.tag-info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: color-mix(in srgb, var(--info) 28%, transparent);
+}
+
+.tag-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 28%, transparent);
+}
+
+.tag-purple {
+  background: var(--purple-bg);
+  color: var(--purple);
+  border-color: color-mix(in srgb, var(--purple) 28%, transparent);
+}
+
+.tag-success {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 28%, transparent);
+}
+
+.tag-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+/* The one tag that carries no status. Secondary rather than tertiary:
+   it still names something -- a state with no colour of its own -- and
+   tertiary is the placeholder grey. */
+.tag-gray {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-color: var(--border-dark);
+}
 
 /* ── Pipeline Bar ─────────────────────────────── */
 

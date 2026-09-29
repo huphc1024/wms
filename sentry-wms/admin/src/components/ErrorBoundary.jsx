@@ -42,7 +42,7 @@ class ErrorBoundary extends React.Component {
           <h2 style={{ color: 'var(--danger)' }}>
             {vi ? 'Đã xảy ra lỗi' : 'Something went wrong'}
           </h2>
-          <p style={{ color: '#666' }}>
+          <p style={{ color: 'var(--text-secondary)' }}>
             {this.props.fallbackMessage
               || (vi
                 ? 'Phần này gặp lỗi. Hãy thử làm mới trang.'
