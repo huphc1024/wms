@@ -1,53 +1,54 @@
+import { Table } from 'antd';
+
 /**
- * Minimal read-only table. Deliberately not a copy of admin's DataTable:
- * that one carries row selection, inline edit and per-column permission
- * hooks, none of which a customer-facing read surface should have.
+ * Read-only list for the portal, now an Ant Design table underneath.
  *
- * columns: [{ key, label, render?, align?, mono? }]
+ * The props are unchanged -- `columns: [{key, label, render?, align?,
+ * mono?}]`, `rows`, `rowKey`, `loading`, `empty`, `onRowClick` -- because
+ * ten pages render this and none of them should have to change to get
+ * the new look.
+ *
+ * It stays deliberately smaller than the admin panel's table: no CSV
+ * export, no sorting, no pagination built in (the portal drives that
+ * from its own Pagination component, because the list endpoints return
+ * `{page, page_size, total}` and the page owns that state). A customer
+ * surface should not grow operator tools by accident.
  */
 export default function DataTable({
   columns, rows, rowKey, loading, empty, onRowClick,
 }) {
-  if (loading) {
-    return <div className="card-note">Đang tải…</div>;
-  }
-  if (!rows || rows.length === 0) {
-    return <div className="card-note">{empty || 'Không có dữ liệu.'}</div>;
-  }
+  const list = rows || [];
+
+  // `rowKey` here is a function of (row, index) -- antd's prop of the
+  // same name no longer takes an index, so the keys are worked out up
+  // front and looked up by row.
+  const keyByRow = new Map();
+  list.forEach((row, index) => {
+    if (!keyByRow.has(row)) keyByRow.set(row, rowKey ? rowKey(row, index) : index);
+  });
+
+  const antColumns = columns.map((c) => ({
+    key: c.key,
+    title: c.label,
+    align: c.align === 'right' ? 'right' : undefined,
+    className: c.mono ? 'mono' : undefined,
+    render: (_, row) => (c.render ? c.render(row) : (row[c.key] ?? '—')),
+  }));
+
   return (
     <div className="table-wrap">
-      <table className="data-table">
-        <thead>
-          <tr>
-            {columns.map((c) => (
-              <th key={c.key} className={c.align === 'right' ? 'align-right' : undefined}>
-                {c.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((r, i) => (
-            <tr
-              key={rowKey ? rowKey(r, i) : i}
-              className={onRowClick ? 'row-clickable' : undefined}
-              onClick={onRowClick ? () => onRowClick(r) : undefined}
-            >
-              {columns.map((c) => (
-                <td
-                  key={c.key}
-                  className={[
-                    c.align === 'right' ? 'align-right' : '',
-                    c.mono ? 'mono' : '',
-                  ].filter(Boolean).join(' ') || undefined}
-                >
-                  {c.render ? c.render(r) : (r[c.key] ?? '—')}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <Table
+        rowKey={(row) => keyByRow.get(row)}
+        columns={antColumns}
+        dataSource={list}
+        loading={loading}
+        pagination={false}
+        size="middle"
+        locale={{ emptyText: empty || 'Không có dữ liệu.' }}
+        onRow={onRowClick
+          ? (row) => ({ onClick: () => onRowClick(row), className: 'row-clickable' })
+          : undefined}
+      />
     </div>
   );
 }

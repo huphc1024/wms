@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth, hasFeature } from '../auth.jsx';
 import { BRAND_NAME, PORTAL_NAME } from '../brand.js';
+import { useTheme } from '../theme/theme.jsx';
 
 /**
  * Nav is filtered by the feature grants on /auth/me. That is a
@@ -34,6 +35,7 @@ export function PortalLogo() {
 
 export default function Layout() {
   const { account, logout } = useAuth();
+  const { isDark, toggleMode } = useTheme();
   const navigate = useNavigate();
   const items = NAV.filter((n) => !n.feature || hasFeature(account, n.feature));
 
@@ -78,6 +80,16 @@ export default function Layout() {
           </div>
           <div className="topbar-user">
             <span>{account?.full_name || account?.username}</span>
+            <button
+              type="button"
+              className="btn btn-sm theme-toggle"
+              onClick={toggleMode}
+              aria-pressed={isDark}
+              title={isDark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+              aria-label={isDark ? 'Chuyển sang chế độ sáng' : 'Chuyển sang chế độ tối'}
+            >
+              {isDark ? '☀' : '☽'}
+            </button>
             <button type="button" className="btn btn-sm" onClick={handleLogout}>
               Đăng xuất
             </button>

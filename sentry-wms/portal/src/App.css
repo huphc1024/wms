@@ -31,40 +31,128 @@
   font-display: swap;
 }
 
+/* Two palettes, one set of names.
+ *
+ * Every colour the app uses is declared once here and once again under
+ * [data-theme="dark"]; nothing else in this file, and nothing in a
+ * component, should carry a literal colour. That is what makes a dark
+ * mode possible at all -- a hard-coded #fff somewhere deep in a rule is
+ * a white flash on a dark screen that nobody finds until a night shift
+ * complains.
+ *
+ * The accent is copper. It is two different coppers on purpose: the
+ * lighter #C4722A does not carry enough contrast against white for
+ * button text (3.6:1, under the 4.5:1 that small text needs), so light
+ * mode uses a darker one and dark mode uses the lighter, where it sits
+ * against a dark panel instead. Brick red, which used to be the accent,
+ * now means one thing only: destructive.
+ */
 :root {
-  --accent: #8e2715;
-  --accent-hover: #a83020;
-  --copper: #c4722a;
+  color-scheme: light;
+
+  --accent: #A85F20;
+  --accent-hover: #8F4F18;
+  /* Label colour on top of an accent fill. */
+  --on-accent: #FFFFFF;
+  /* The lighter copper. The portal has no dark chrome to sit it on,
+     so it is here only to keep the two apps' palettes identical. */
+  --copper: #C4722A;
+  /* Kept for anything still asking for the old cream. */
   --cream: #FCF4E3;
 
-  --bg: #FAFAF7;
-  --white: #FFFFFF;
-  --surface: #F5F3EE;
+  --bg: #F6F6F5;
+  /* Card, table and dialog surface. Dark mode makes it dark; the name is
+     about the role, not the colour. */
+  --panel: #FFFFFF;
+  --white: var(--panel);
+  --surface: #F1F1EF;
 
-  --text: #1A1714;
-  --text-secondary: #6b5f50;
-  --text-tertiary: #a89a88;
+  --text: #1C1B19;
+  --text-secondary: #6E6B66;
+  /* Placeholders and disabled labels. Deliberately under AA -- it is
+     meant to recede, and nothing load-bearing is written in it. */
+  --text-tertiary: #9C9892;
 
-  --border: #e8e2d8;
-  --border-dark: #d4cdc0;
+  --border: #E3E2DF;
+  --border-dark: #CFCDC8;
 
-  --success: #2d7a3a;
-  --success-bg: #e8f5ea;
-  --warning: #8a6d1b;
-  --warning-bg: #fef9e7;
-  --danger: #8e2715;
-  --danger-bg: #fce8e5;
-  --info: #1e5f8a;
-  --info-bg: #e5f0f8;
+  --success: #1F6F3C;
+  --success-bg: #E7F3EB;
+  --warning: #8A6D1B;
+  --warning-bg: #FBF3DE;
+  --danger: #8E2715;
+  --danger-bg: #FAE7E4;
+  --info: #1E5F8A;
+  --info-bg: #E4EFF6;
+  --purple: #534AB7;
+  --purple-bg: #EEEDFE;
 
   --sans: 'Instrument Sans', 'Helvetica Neue', sans-serif;
   --mono: 'JetBrains Mono', 'Fira Code', monospace;
 
   --radius: 6px;
   --radius-lg: 10px;
+  --radius-sm: 4px;
   --sidebar-width: 232px;
+
+  /* The ring antd draws around a focused control. Repeated here so a
+     hand-written .form-input and an <Input> look the same when tabbed
+     to; the alpha matches antd's controlOutline. */
+  --focus-ring: 0 0 0 2px rgba(168, 95, 32, 0.14);
+  /* antd's control height and line-height for the middle / small sizes.
+     Hand-written controls sit in the same rows as antd ones, so they
+     have to agree on height or every toolbar looks ragged. */
+  --control-h: 32px;
+  --control-h-sm: 24px;
+  --control-line: 1.5714;
+
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.18);
 }
 
+/* Set on <html> by the theme switch, never left to the media query
+   alone: the customer's choice has to survive a reload, and the first
+   paint has to agree with it. theme.js reads the stored choice and falls
+   back to the system preference. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* A lighter copper than light mode uses, because here it is read
+     against a dark panel: #C4722A only manages 4.3:1 there, under the
+     4.5:1 small text needs. On a copper fill the label goes dark rather
+     than white, for the same reason in reverse. */
+  --accent: #CC7B31;
+  --accent-hover: #E09A55;
+  --on-accent: #1A1A19;
+
+  --bg: #1A1A19;
+  --panel: #232322;
+  --surface: #2B2B29;
+
+  --text: #EDEBE7;
+  --text-secondary: #A8A49D;
+  --text-tertiary: #7A766F;
+
+  --border: #35342F;
+  --border-dark: #47453F;
+
+  /* Lifted well clear of the dark panel; the light-mode shades would be
+     unreadable on it. */
+  --success: #5FBF7A;
+  --success-bg: #1B2E20;
+  --warning: #D4AA3A;
+  --warning-bg: #2E2715;
+  --danger: #E0705C;
+  --danger-bg: #331C18;
+  --info: #5FA8D8;
+  --info-bg: #16262F;
+  --purple: #9B93E8;
+  --purple-bg: #221F33;
+
+  --focus-ring: 0 0 0 2px rgba(196, 114, 42, 0.28);
+
+  /* Lifted well clear of the dark fills; #2563EB is 2.4:1 on them. */
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
 * { box-sizing: border-box; }
 
 html, body, #root { height: 100%; }
@@ -125,11 +213,11 @@ h2 { margin: 0; font-size: 15px; }
   font-weight: 600;
 }
 
-.nav-link:hover { background: rgba(142, 39, 21, 0.07); text-decoration: none; }
+.nav-link:hover { background: var(--surface); text-decoration: none; }
 
 .nav-link.active {
   background: var(--accent);
-  color: var(--cream);
+  color: var(--on-accent);
 }
 
 .nav-link-quiet { color: var(--text-secondary); font-weight: 500; }
@@ -143,7 +231,7 @@ h2 { margin: 0; font-size: 15px; }
   gap: 16px;
   padding: 12px 24px;
   border-bottom: 1px solid var(--border);
-  background: var(--white);
+  background: var(--panel);
 }
 
 .topbar-customer { display: flex; align-items: baseline; gap: 8px; }
@@ -173,7 +261,7 @@ h2 { margin: 0; font-size: 15px; }
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--white);
+  background: var(--panel);
 }
 
 .card-title {
@@ -206,21 +294,55 @@ h2 { margin: 0; font-size: 15px; }
 .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 
 .form-group label { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
-.form-hint { color: var(--text-tertiary); font-size: 12px; }
+/* Secondary, not tertiary. These are the password rules and the unit
+   under a figure -- sentences a customer has to read, at 2.9:1 on a
+   white card if they are painted in the placeholder grey. Tertiary stays
+   where it belongs: placeholders and disabled controls. */
+.form-hint { color: var(--text-secondary); font-size: 12px; }
 
+/* Sized against antd's Input, which now renders half the controls on
+   these screens: same height, same 11px side padding, same 14px text.
+   A field the portal draws and a field antd draws sit in the same row
+   on the order form. */
 .form-input {
   width: 100%;
-  padding: 8px 10px;
+  min-height: var(--control-h);
+  padding: 4px 11px;
+  font-size: 14px;
+  line-height: var(--control-line);
   border: 1px solid var(--border-dark);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--panel);
   color: var(--text);
-  font: inherit;
+  font-family: var(--sans);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-.form-input:focus-visible {
-  outline: 2px solid var(--copper);
-  outline-offset: 1px;
+.form-input:focus {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.form-input::placeholder { color: var(--text-tertiary); }
+
+.form-input:disabled {
+  background: var(--surface);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+/* A native dropdown arrow is drawn by the operating system and looks
+   nothing like antd's chevron, which shows when a filter bar holds one
+   of each. */
+select.form-input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%239c9892' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round' d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  background-size: 12px 12px;
 }
 
 .search-input, .filter-input { max-width: 320px; }
@@ -230,30 +352,73 @@ h2 { margin: 0; font-size: 15px; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 7px 14px;
+  gap: 8px;
+  min-height: var(--control-h);
+  padding: 4px 15px;
+  font-size: 14px;
+  line-height: var(--control-line);
   border: 1px solid var(--border-dark);
   border-radius: var(--radius);
-  background: var(--white);
+  background: var(--panel);
   color: var(--text);
-  font: inherit;
+  font-family: var(--sans);
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
 }
 
-.btn:hover:not(:disabled) { background: var(--surface); text-decoration: none; }
-.btn:disabled { opacity: 0.55; cursor: not-allowed; }
-.btn-sm { min-height: 28px; padding: 4px 10px; font-size: 13px; }
+/* antd's default button answers a hover by turning its border and label
+   the primary colour, not by shading its background. */
+.btn:hover:not(:disabled) {
+  color: var(--accent);
+  border-color: var(--accent);
+  text-decoration: none;
+}
+
+.btn:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+/* Opacity dimmed the label and the border together and left the button
+   looking like it was still loading. Greying it out says disabled. */
+.btn:disabled {
+  color: var(--text-tertiary);
+  border-color: var(--border);
+  background: var(--surface);
+  cursor: not-allowed;
+}
+
+.btn-sm {
+  min-height: var(--control-h-sm);
+  padding: 0 7px;
+  font-size: 14px;
+  border-radius: var(--radius-sm);
+}
 .btn-block { width: 100%; }
+/* The light / dark switch. A single glyph, so it keeps the small
+   button's height without the side padding a word would need. */
+.theme-toggle {
+  padding: 0;
+  width: var(--control-h-sm);
+  font-size: 13px;
+  line-height: 1;
+}
+
 
 .btn-primary {
   border-color: var(--accent);
   background: var(--accent);
-  color: var(--cream);
+  color: var(--on-accent);
 }
 
-.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--on-accent);
+}
 
 /* ── Alerts ────────────────────────────────────── */
 .alert {
@@ -344,7 +509,7 @@ h2 { margin: 0; font-size: 15px; }
   border: 1px solid var(--border);
   border-left: 4px solid var(--copper);
   border-radius: var(--radius-lg);
-  background: var(--white);
+  background: var(--panel);
   color: var(--text);
 }
 
@@ -359,7 +524,7 @@ h2 { margin: 0; font-size: 15px; }
 }
 
 .stat strong { font-family: var(--mono); font-size: 26px; line-height: 1.1; }
-.stat em { color: var(--text-tertiary); font-size: 12px; font-style: normal; }
+.stat em { color: var(--text-secondary); font-size: 12px; font-style: normal; }
 
 .dash-columns {
   display: grid;
@@ -446,7 +611,7 @@ h2 { margin: 0; font-size: 15px; }
   padding: 26px;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  background: var(--white);
+  background: var(--panel);
 }
 
 .login-brand { display: flex; align-items: center; gap: 10px; }
@@ -454,7 +619,7 @@ h2 { margin: 0; font-size: 15px; }
 .login-brand strong { font-size: 15px; }
 .login-brand span { color: var(--text-secondary); font-size: 12px; }
 
-.login-note { margin: 0; color: var(--text-tertiary); font-size: 12px; }
+.login-note { margin: 0; color: var(--text-secondary); font-size: 12px; }
 
 /* ── Narrow screens ────────────────────────────── */
 @media (max-width: 860px) {

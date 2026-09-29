@@ -1,10 +1,15 @@
+import { Pagination as AntPagination } from 'antd';
+
 /**
- * Page stepper for the portal lists. Every portal list endpoint returns
- * {page, page_size, total}, so the control can be driven off that alone
- * without a per-page "has more" probe.
+ * Page stepper for the portal lists, now antd's pager underneath.
+ *
+ * Every portal list endpoint returns {page, page_size, total}, so the
+ * control is still driven off that alone -- no per-page "has more"
+ * probe -- and it still disappears entirely when everything fits on one
+ * page. What the customer gains over the old prev/next pair is being
+ * able to jump: a hundred invoices took fifty clicks to reach the end of.
  */
 export default function Pagination({ page, pageSize, total, onChange }) {
-  const pages = Math.max(1, Math.ceil((total || 0) / (pageSize || 1)));
   if ((total || 0) <= (pageSize || 0)) return null;
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
@@ -13,25 +18,14 @@ export default function Pagination({ page, pageSize, total, onChange }) {
       <span className="text-muted">
         {from}–{to} / {total}
       </span>
-      <div className="pagination-buttons">
-        <button
-          type="button"
-          className="btn btn-sm"
-          disabled={page <= 1}
-          onClick={() => onChange(page - 1)}
-        >
-          Trước
-        </button>
-        <span className="text-muted">Trang {page}/{pages}</span>
-        <button
-          type="button"
-          className="btn btn-sm"
-          disabled={page >= pages}
-          onClick={() => onChange(page + 1)}
-        >
-          Sau
-        </button>
-      </div>
+      <AntPagination
+        current={page}
+        pageSize={pageSize || 1}
+        total={total || 0}
+        showSizeChanger={false}
+        size="small"
+        onChange={onChange}
+      />
     </div>
   );
 }
