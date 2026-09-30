@@ -1,13 +1,6 @@
 import React from 'react';
 import { logBoundaryError } from '../utils/safeLogging';
-
-function isVi() {
-  try {
-    return (localStorage.getItem('sentry_admin_locale') || 'vi') === 'vi';
-  } catch {
-    return true;
-  }
-}
+import { t } from '../i18n/translate.js';
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -29,7 +22,6 @@ class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
-      const vi = isVi();
       return (
         <div style={{
           padding: '2rem',
@@ -40,13 +32,10 @@ class ErrorBoundary extends React.Component {
           margin: '1rem'
         }}>
           <h2 style={{ color: 'var(--danger)' }}>
-            {vi ? 'Đã xảy ra lỗi' : 'Something went wrong'}
+            {t('errors.somethingWrong')}
           </h2>
           <p style={{ color: 'var(--text-secondary)' }}>
-            {this.props.fallbackMessage
-              || (vi
-                ? 'Phần này gặp lỗi. Hãy thử làm mới trang.'
-                : 'This section encountered an error. Try refreshing.')}
+            {this.props.fallbackMessage || t('errors.sectionError')}
           </p>
           <button
             onClick={this.reset}
@@ -59,7 +48,7 @@ class ErrorBoundary extends React.Component {
               cursor: 'pointer'
             }}
           >
-            {vi ? 'Thử lại' : 'Retry'}
+            {t('common.retry')}
           </button>
         </div>
       );

@@ -38,7 +38,6 @@ const SRC = `${globalThis.process.cwd()}/src`;
  */
 const UNCONVERTED_COMPONENTS = [
   'components/DataTable.jsx',
-  'components/ErrorBoundary.jsx',
   'components/OrderLineEditor.jsx',
   'components/Sidebar.jsx',
   'components/SkuBarcodeAutocomplete.jsx',
@@ -91,6 +90,31 @@ describe('i18n burn-down', () => {
     const known = new Set(FILES.map(rel));
     const stale = [...exempt].filter((f) => !known.has(f));
     expect(stale).toEqual([]);
+  });
+
+  it('reads the stored locale in exactly one file', () => {
+    // How the app ended up with five translation mechanisms: anything
+    // that needed the locale outside React read the storage key itself
+    // and grew its own dictionary beside it. ErrorBoundary and
+    // friendlyError each did. Naming the key in one module is what
+    // stops the sixth.
+    // Its own walk: the one above skips src/i18n and takes only .jsx,
+    // and this has to see every module in the app.
+    const everything = (dir, out = []) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) {
+          if (name !== '__tests__' && name !== 'test') everything(path, out);
+        } else if (/\.jsx?$/.test(name)) {
+          out.push(path);
+        }
+      }
+      return out;
+    };
+    const readers = everything(SRC)
+      .filter((path) => readFileSync(path, 'utf8').includes('sentry_admin_locale'))
+      .map(rel);
+    expect(readers).toEqual(['i18n/translate.js']);
   });
 
   it('exempts only files that still need it', () => {

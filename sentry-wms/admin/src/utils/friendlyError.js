@@ -1,65 +1,47 @@
 /**
  * V-021: map backend error responses to user-friendly strings.
+ *
+ * The API answers with a code; the operator needs a sentence. The
+ * mapping used to carry its own Vietnamese table and its own read of
+ * the stored locale, which made it the fifth place in this app that
+ * knew how to translate something. Now it maps code to message *key*
+ * and hands that to the shared resolver, so a wording change happens in
+ * one place and the table invariants cover these strings too.
  */
 
-const KNOWN_ERROR_MESSAGES = {
-  validation_error: 'One or more fields have invalid values.',
-  unsupported_media_type: 'That request format is not supported.',
-  'Invalid username or password': 'Wrong username or password.',
-  'Account disabled or deleted': 'Your account is no longer active. Contact an admin.',
-  'Token expired': 'Your session has expired. Please sign in again.',
-  Unauthorized: 'You need to sign in to continue.',
-  Forbidden: 'You do not have permission for that action.',
-  'CSRF token missing or invalid': 'Your session is out of sync. Refresh the page and try again.',
-  'Access denied for this warehouse': 'You do not have access to that warehouse.',
-  'Current password is incorrect': 'Current password is incorrect.',
-  'User not found': 'Account not found.',
-  "Password cannot be 'admin'": "Password cannot be 'admin'.",
-  'Password must be at least 8 characters': 'Password must be at least 8 characters.',
-  'Password must contain at least one letter': 'Password must contain at least one letter.',
-  'Password must contain at least one digit': 'Password must contain at least one digit.',
-  password_change_required: 'You must change your password before continuing.',
+import { t } from '../i18n/translate.js';
+
+const KEY_BY_CODE = {
+  validation_error: 'errors.api.validation',
+  unsupported_media_type: 'errors.api.unsupportedMedia',
+  'Invalid username or password': 'errors.api.badCredentials',
+  'Account disabled or deleted': 'errors.api.accountInactive',
+  'Token expired': 'errors.api.sessionExpired',
+  Unauthorized: 'errors.api.signInNeeded',
+  Forbidden: 'errors.api.forbidden',
+  'CSRF token missing or invalid': 'errors.api.sessionOutOfSync',
+  'Access denied for this warehouse': 'errors.api.warehouseDenied',
+  'Current password is incorrect': 'errors.api.currentPasswordWrong',
+  'User not found': 'errors.api.accountNotFound',
+  "Password cannot be 'admin'": 'errors.api.passwordNotAdmin',
+  'Password must be at least 8 characters': 'errors.api.passwordLength',
+  'Password must contain at least one letter': 'errors.api.passwordLetter',
+  'Password must contain at least one digit': 'errors.api.passwordDigit',
+  password_change_required: 'errors.api.passwordChangeRequired',
 };
 
-const VI_MESSAGES = {
-  'One or more fields have invalid values.': 'Một hoặc nhiều trường không hợp lệ.',
-  'That request format is not supported.': 'Định dạng yêu cầu không được hỗ trợ.',
-  'Wrong username or password.': 'Sai tên đăng nhập hoặc mật khẩu.',
-  'Your account is no longer active. Contact an admin.':
-    'Tài khoản đã ngưng. Liên hệ quản trị viên.',
-  'Your session has expired. Please sign in again.':
-    'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
-  'You need to sign in to continue.': 'Bạn cần đăng nhập để tiếp tục.',
-  'You do not have permission for that action.': 'Bạn không có quyền thực hiện thao tác này.',
-  'Your session is out of sync. Refresh the page and try again.':
-    'Phiên làm việc lệch. Hãy làm mới trang và thử lại.',
-  'You do not have access to that warehouse.': 'Bạn không có quyền truy cập kho đó.',
-  'Current password is incorrect.': 'Mật khẩu hiện tại không đúng.',
-  'Account not found.': 'Không tìm thấy tài khoản.',
-  "Password cannot be 'admin'.": 'Mật khẩu không được là "admin".',
-  'Password must be at least 8 characters.': 'Mật khẩu phải có ít nhất 8 ký tự.',
-  'Password must contain at least one letter.': 'Mật khẩu phải có ít nhất một chữ cái.',
-  'Password must contain at least one digit.': 'Mật khẩu phải có ít nhất một chữ số.',
-  'You must change your password before continuing.':
-    'Bạn phải đổi mật khẩu trước khi tiếp tục.',
-  'Something went wrong. Please try again.': 'Đã xảy ra lỗi. Vui lòng thử lại.',
-};
-
-function localize(msg) {
-  try {
-    const locale = localStorage.getItem('sentry_admin_locale') || 'vi';
-    if (locale === 'vi' && VI_MESSAGES[msg]) return VI_MESSAGES[msg];
-  } catch { /* ignore */ }
-  return msg;
-}
-
-export function friendlyError(payload, fallback = 'Something went wrong. Please try again.') {
-  if (!payload || typeof payload !== 'object') return localize(fallback);
-  const code = payload.error;
-  if (code && Object.prototype.hasOwnProperty.call(KNOWN_ERROR_MESSAGES, code)) {
-    return localize(KNOWN_ERROR_MESSAGES[code]);
-  }
-  return localize(fallback);
+/**
+ * @param payload   the parsed error body, or anything at all
+ * @param fallback  a message key, or a literal for callers not yet
+ *                  converted -- `translate` returns an unknown key
+ *                  unchanged, so a literal still reads correctly.
+ */
+export function friendlyError(payload, fallback = 'errors.tryAgain') {
+  const code = payload && typeof payload === 'object' ? payload.error : null;
+  const key = code && Object.prototype.hasOwnProperty.call(KEY_BY_CODE, code)
+    ? KEY_BY_CODE[code]
+    : fallback;
+  return t(key);
 }
 
 export async function friendlyErrorFromResponse(res, fallback) {
