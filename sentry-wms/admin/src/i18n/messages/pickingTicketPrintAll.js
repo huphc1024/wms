@@ -6,6 +6,9 @@
  */
 
 export const en = {
+  'pickingTicketPrintAll.tabError': 'Picking tickets - error',
+  'pickingTicketPrintAll.tabLoading': 'Loading picking tickets…',
+  'pickingTicketPrintAll.tabTitle': 'Picking tickets ({count}) - {status}',
   'pickingTicketPrintAll.loading': 'Loading tickets…',
   'pickingTicketPrintAll.noneLoaded': 'No tickets could be loaded.',
   'pickingTicketPrintAll.noneMatched': 'No sales orders matched status {status}.',
@@ -15,6 +18,9 @@ export const en = {
 };
 
 export const vi = {
+  'pickingTicketPrintAll.tabError': 'Phiếu lấy hàng - lỗi',
+  'pickingTicketPrintAll.tabLoading': 'Đang tải phiếu lấy hàng…',
+  'pickingTicketPrintAll.tabTitle': 'Phiếu lấy hàng ({count}) - {status}',
   'pickingTicketPrintAll.loading': 'Đang tải phiếu…',
   'pickingTicketPrintAll.noneLoaded': 'Không tải được phiếu nào.',
   'pickingTicketPrintAll.noneMatched': 'Không có đơn bán nào ở trạng thái {status}.',

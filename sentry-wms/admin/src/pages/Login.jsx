@@ -76,14 +76,14 @@ export default function Login() {
               className={`topbar-lang-btn${locale === 'vi' ? ' active' : ''}`}
               onClick={() => setLocale('vi')}
             >
-              VI
+              {t('lang.vi')}
             </button>
             <button
               type="button"
               className={`topbar-lang-btn${locale === 'en' ? ' active' : ''}`}
               onClick={() => setLocale('en')}
             >
-              EN
+              {t('lang.en')}
             </button>
           </div>
         </div>

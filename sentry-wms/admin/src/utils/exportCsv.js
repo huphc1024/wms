@@ -36,17 +36,25 @@ export function computeCellValue(col, row) {
   return row[col.key];
 }
 
-/** Build the CSV text for `data` under `columns`; headers already translated. */
-export function buildCsv(columns, data, translateHeader = (s) => s) {
-  const headers = columns.map((c) => translateHeader(c.label));
+/**
+ * Build the CSV text for `data` under `columns`.
+ *
+ * `heading` is handed the whole column rather than its label, because
+ * a column carries its heading either as `labelKey` (a message key) or
+ * as `label` (English text the old dictionary matched on), and only the
+ * caller knows how to resolve each. Passing the label alone would have
+ * exported the English header from every page that had been converted.
+ */
+export function buildCsv(columns, data, heading = (col) => col.label) {
+  const headers = columns.map((c) => heading(c));
   const rows = data.map((row) => columns.map((c) => sanitizeCsvValue(computeCellValue(c, row))));
   return [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
 }
 
 /** Build and hand the browser a CSV download. No-op on an empty list. */
-export function downloadCsv(columns, data, translateHeader) {
+export function downloadCsv(columns, data, heading) {
   if (!data || data.length === 0) return;
-  const csv = buildCsv(columns, data, translateHeader);
+  const csv = buildCsv(columns, data, heading);
   const blob = new Blob([csv], { type: 'text/csv' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

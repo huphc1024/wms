@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { buildItemScanOptions, resolveItemFromScan } from '../utils/itemScanOptions.js';
+import { useLocale } from '../i18n/locale.jsx';
 
 /**
  * SKU / barcode autocomplete — same pattern as warehouse simulation search:
@@ -12,7 +13,7 @@ export default function SkuBarcodeAutocomplete({
   onItemSelect,
   onSearchingChange,
   listId: listIdProp,
-  placeholder = 'Gõ hoặc scan SKU / barcode…',
+  placeholder,
   className = 'form-input',
   minChars = 1,
   perPage = 12,
@@ -29,6 +30,7 @@ export default function SkuBarcodeAutocomplete({
   useLookupSearch = false,
   showNoMatch = false,
 }) {
+  const { t } = useLocale();
   const autoId = useId();
   const listId = listIdProp || `sku-ac-${autoId.replace(/:/g, '')}`;
   const [items, setItems] = useState([]);
@@ -141,7 +143,7 @@ export default function SkuBarcodeAutocomplete({
         ref={inputRef}
         className={inputClass}
         list={listId}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('skuSearch.placeholder')}
         value={value}
         onChange={handleChange}
         onBlur={handleBlur}
@@ -158,7 +160,7 @@ export default function SkuBarcodeAutocomplete({
       </datalist>
       {showNoMatch && !searching && trimmed.length >= minChars && !resolved && options.length === 0 && (
         <div style={{ marginTop: 4, fontSize: 12, color: 'var(--text-secondary)' }}>
-          Không tìm thấy SKU/barcode khớp &quot;{trimmed}&quot;.
+          {t('skuSearch.noMatch', { query: trimmed })}
         </div>
       )}
     </>

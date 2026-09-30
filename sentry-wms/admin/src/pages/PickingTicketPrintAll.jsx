@@ -168,13 +168,16 @@ export default function PickingTicketPrintAll() {
   // tell the queue tabs apart.
   useEffect(() => {
     if (loading) {
-      document.title = 'Loading picking tickets…';
+      document.title = t('pickingTicketPrintAll.tabLoading');
     } else if (error) {
-      document.title = 'Picking tickets - error';
+      document.title = t('pickingTicketPrintAll.tabError');
     } else {
-      document.title = `Picking tickets (${tickets.length}) - ${status}`;
+      document.title = t('pickingTicketPrintAll.tabTitle', {
+        count: tickets.length,
+        status,
+      });
     }
-  }, [loading, error, tickets.length, status]);
+  }, [t, loading, error, tickets.length, status]);
 
   if (loading) {
     return <div className="pt-root"><div className="pt-page">{t('pickingTicketPrintAll.loading')}</div></div>;
@@ -214,7 +217,7 @@ export default function PickingTicketPrintAll() {
             {retryingMark ? t('pickingTicketPrintAll.retrying') : t('common.retry')}
           </button>
           <button type="button" onClick={() => setMarkPrintedFailed(false)}>
-            Dismiss
+            {t('common.dismiss')}
           </button>
         </div>
       )}

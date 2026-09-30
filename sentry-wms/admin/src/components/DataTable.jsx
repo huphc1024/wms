@@ -33,12 +33,24 @@ export default function DataTable({
   onPageChange,
   onRowClick,
   emptyMessage,
+  emptyMessageKey,
   sortKey,
   sortDir,
   onSort,
 }) {
   const { t, tx } = useLocale();
-  const empty = emptyMessage ? tx(emptyMessage) : t('common.noRecords');
+
+  // A page that has been converted names its headings with `labelKey`
+  // and its empty state with `emptyMessageKey`; one that has not still
+  // passes English text for the dictionary to match. Both forms are
+  // accepted for as long as the burn-down list is non-empty -- switching
+  // this component to keys outright would have dropped the translation
+  // on every page still waiting its turn. The `tx` half goes when the
+  // list empties.
+  const heading = (col) => (col.labelKey ? t(col.labelKey) : tx(col.label));
+  const empty = emptyMessageKey
+    ? t(emptyMessageKey)
+    : (emptyMessage ? tx(emptyMessage) : t('common.noRecords'));
   const rows = data || [];
 
   // These lists are heterogeneous: some carry `id`, some a `canonical_id`,
@@ -55,8 +67,8 @@ export default function DataTable({
     return {
       // `key` is optional on these column definitions (the actions column
       // often has none), so fall back to the label and then the position.
-      key: col.key || col.label || `col-${index}`,
-      title: tx(col.label),
+      key: col.key || col.labelKey || col.label || `col-${index}`,
+      title: heading(col),
       className: col.mono ? 'mono' : undefined,
       width: col.width,
       sorter: isSortable,
@@ -103,7 +115,7 @@ export default function DataTable({
             size="small"
             icon={<DownloadOutlined />}
             disabled={rows.length === 0}
-            onClick={() => downloadCsv(columns, rows, tx)}
+            onClick={() => downloadCsv(columns, rows, heading)}
           >
             {t('common.exportCsv')}
           </Button>

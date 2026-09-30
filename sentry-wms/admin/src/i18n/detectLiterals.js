@@ -87,7 +87,12 @@ function looksLikeCopy(s) {
   // sentence built around one -- which is the class of string a
   // dictionary can never fix and the one most worth finding.
   const withoutPlaceholders = t.replace(/\{\}/g, '');
-  if (/[|&]{2}|=>|[(){};]|\w\.\w|\?\?|\+\+|===|!==/.test(withoutPlaceholders)) return false;
+  // Code, not prose. Parentheses are judged by shape rather than by
+  // presence: `foo(` is a call, `) =>` and `).` are expressions, but a
+  // parenthesised word -- "(blank)", "(none)", "(no customer)" -- is
+  // ordinary copy, and rejecting every paren threw all of those away.
+  const CODEISH = /[|&]{2}|=>|[{};]|\w\.\w|\?\?|\+\+|===|!==|\w\s*\(|\)\s*[.=]/;
+  if (CODEISH.test(withoutPlaceholders)) return false;
   // A template that builds a class name or a DOM id, not a sentence:
   // `topbar-lang-btn${i}`, `col-${n}`, `modal modal-${size}`,
   // `create-rma-line-${id}`. They are lowercase ASCII tokens, possibly
@@ -133,11 +138,18 @@ const IGNORE = /\/\/\s*i18n-ignore|\/\*\s*i18n-ignore\s*\*\//;
  */
 export function detectLiterals(source) {
   const out = [];
-  const lines = source.split('\n');
+  // JSX text often wraps: the opening tag, the sentence and the closing
+  // tag land on three lines, and a line-based scan sees no `>text<` at
+  // all. Joining a line to the next before matching catches those
+  // without needing to parse the file.
+  const srcLines = source.split('\n');
+  const lines = srcLines.map(
+    (line, i) => `${line} ${srcLines[i + 1] ?? ''} ${srcLines[i + 2] ?? ''}`,
+  );
   let inBlockComment = false;
 
-  lines.forEach((raw, i) => {
-    const line = raw;
+  lines.forEach((joined, i) => {
+    const line = joined;
     const lineNo = i + 1;
 
     // Block comments, including the JSX `{/* ... */}` form.
@@ -170,7 +182,16 @@ export function detectLiterals(source) {
     //     at all. The value collapses to `{}` -- enough to name a key
     //     and to show the shape the sentence needs.
     for (const m of scrubbed.matchAll(/>([^<>\n]*\{[^<>\n]*)</g)) {
-      const merged = m[1].replace(/\{[^{}]*\}/g, '{}').replace(/\s+/g, ' ').trim();
+      // Collapse the template holes first. A container that holds a
+      // template literal has nested braces, and collapsing the outer
+      // shape first leaves the operators behind, so the whole sentence
+      // reads as code and is dropped -- which is what happened to a
+      // section title counting rows on a live page.
+      const merged = m[1]
+        .replace(/\$\{[^{}]*\}/g, 'x')
+        .replace(/\{[^{}]*\}/g, '{}')
+        .replace(/\s+/g, ' ')
+        .trim();
       if (merged !== '{}') add(merged, 'jsx-split');
     }
 
@@ -181,9 +202,16 @@ export function detectLiterals(source) {
     //     exactly the ones this migration exists to delete.
     // A className is never copy, and it is built from string fragments
     // that read like words: `sidebar-link${isActive ? ' active' : ''}`.
-    const inClassName = /\bclassName\s*=/.test(scrubbed);
+    // Matched on this line alone, not the joined one. Joining serves
+    // the two text rules above, where a sentence genuinely wraps. Here
+    // it only pairs a block-opening brace with whatever follows on the
+    // next line, so `if (open) {` + `addEventListener('mousedown', ...)`
+    // reads as a container holding copy. A container that renders text
+    // is written on one line; text that wraps is rule 1a's job.
+    const own = srcLines[i].replace(/\bt\(\s*'[^']*'(\s*,[^)]*)?\)/g, 't(_)');
+    const inClassName = /\bclassName\s*=/.test(own);
 
-    for (const m of scrubbed.matchAll(/\{[^{}]*\}/g)) {
+    for (const m of own.matchAll(/\{[^{}]*\}/g)) {
       let expr = m[0];
       if (inClassName || NOT_COPY.test(expr)) continue;
       // The right-hand side of a comparison is an enum value, not copy:
@@ -206,8 +234,15 @@ export function detectLiterals(source) {
 
     // 2. String props from the closed list above.
     for (const prop of TEXT_PROPS) {
-      const re = new RegExp(`\\b${prop}\\s*=\\s*"([^"]+)"|\\b${prop}\\s*=\\s*\\{\\s*'([^']+)'\\s*\\}|\\b${prop}:\\s*'([^']+)'`, 'g');
-      for (const m of scrubbed.matchAll(re)) add(m[1] ?? m[2] ?? m[3], `prop:${prop}`);
+      // The fourth form is a default in a parameter list --
+      // `function Field({ placeholder = 'Gõ SKU…' })`. JSX never writes
+      // a prop that way, so for a prop on this list the form can only be
+      // a default, and a default placeholder is copy: it is what every
+      // caller that passes nothing displays. The expression rule strips
+      // the same shape, because there it is far more often
+      // `listIdPrefix = 'order'`, which nobody reads.
+      const re = new RegExp(`\\b${prop}\\s*=\\s*"([^"]+)"|\\b${prop}\\s*=\\s*\\{\\s*'([^']+)'\\s*\\}|\\b${prop}:\\s*'([^']+)'|\\b${prop}\\s*=\\s*'([^']+)'`, 'g');
+      for (const m of scrubbed.matchAll(re)) add(m[1] ?? m[2] ?? m[3] ?? m[4], `prop:${prop}`);
     }
 
     // 3. Copy handed to a setter or thrown.
