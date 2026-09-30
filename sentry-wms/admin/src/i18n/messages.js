@@ -459,6 +459,13 @@ export const messages = {
     'nav.bins': 'Ô chứa',
     'nav.zones': 'Khu vực',
     'nav.preferredBins': 'Ô ưu tiên',
+    'nav.pallets': 'Pallet',
+    'nav.expiry': 'Hạn sử dụng',
+    'nav.vehicleMovements': 'Xe ra vào',
+    'nav.billing': 'Thanh toán',
+    'nav.customers': 'Khách hàng & hợp đồng',
+    'nav.rateCards': 'Bảng giá',
+    'nav.invoices': 'Hóa đơn',
 
     'common.save': 'Lưu',
     'common.cancel': 'Hủy',
