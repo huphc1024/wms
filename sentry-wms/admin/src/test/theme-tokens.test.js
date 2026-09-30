@@ -1,3 +1,8 @@
+// @vitest-environment node
+// This file never touches the DOM. Building a jsdom for it cost about
+// eighteen seconds of the suite's wall clock and, on a loaded machine,
+// starved the tests that do need one into a timeout.
+
 /**
  * App.css and antdTheme.js describe the same two palettes in two
  * languages, and nothing at runtime forces them to agree: a page styled

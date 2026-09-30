@@ -12,7 +12,11 @@ import { beforeEach } from 'vitest';
  * translated. A test that cares about the Vietnamese output sets the key
  * itself.
  */
+// A file that declares `@vitest-environment node` -- the ones that only
+// read source text -- has no localStorage to pin. A file that resolves a
+// translation at runtime needs jsdom and says so.
 beforeEach(() => {
+  if (typeof localStorage === 'undefined') return;
   localStorage.setItem('sentry_admin_locale', 'en');
 });
 

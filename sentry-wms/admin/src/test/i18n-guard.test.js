@@ -1,3 +1,8 @@
+// @vitest-environment node
+// This file never touches the DOM. Building a jsdom for it cost about
+// eighteen seconds of the suite's wall clock and, on a loaded machine,
+// starved the tests that do need one into a timeout.
+
 /**
  * Fails when a converted page still writes a user-visible string into
  * its markup.
