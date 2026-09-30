@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
-import { messages } from './messages.js';
+import { messages } from './messages/index.js';
 import { extraVi } from './extraVi.js';
 
 const STORAGE_KEY = 'sentry_admin_locale';

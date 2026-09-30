@@ -15,17 +15,22 @@
  * jsdom for a check that is pure string work.
  */
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 
-const SRC = `${globalThis.process.cwd()}/src`;
-const source = readFileSync(`${SRC}/i18n/messages.js`, 'utf8');
+const DIR = `${globalThis.process.cwd()}/src/i18n/messages`;
 
-/** Pull one locale's table out of messages.js as a plain object. */
-function table(locale) {
-  const start = source.indexOf(`  ${locale}: {`);
-  if (start === -1) throw new Error(`no ${locale} table in messages.js`);
-  const block = source.slice(start, source.indexOf('\n  },', start));
+const FILES = readdirSync(DIR).filter((f) => f.endsWith('.js') && f !== 'index.js');
+
+/**
+ * Pull one locale's half of one namespace file. Read as text rather than
+ * imported: these are plain object literals, there is nothing to
+ * execute, and it keeps the check out of jsdom.
+ */
+function tableIn(source, locale) {
+  const start = source.indexOf(`export const ${locale} = {`);
+  if (start === -1) return {};
+  const block = source.slice(start, source.indexOf('\n};', start));
   const out = {};
   for (const [, key, value] of block.matchAll(/^\s*'([^']+)':\s*'((?:[^'\\]|\\.)*)',/gm)) {
     out[key] = value;
@@ -33,15 +38,39 @@ function table(locale) {
   return out;
 }
 
-const en = table('en');
-const vi = table('vi');
+/** Merge every namespace file, and record which file each key came from. */
+function merged(locale) {
+  const out = {};
+  const from = {};
+  for (const file of FILES) {
+    const source = readFileSync(`${DIR}/${file}`, 'utf8');
+    for (const [key, value] of Object.entries(tableIn(source, locale))) {
+      if (key in out) throw new Error(`${key} declared in both ${from[key]} and ${file}`);
+      out[key] = value;
+      from[key] = file;
+    }
+  }
+  return out;
+}
+
+const en = merged('en');
+const vi = merged('vi');
 
 describe('message tables', () => {
-  it('reads both tables', () => {
-    // Guards the parser above: if the regex stops matching, every
+  it('reads every namespace file', () => {
+    // Guards the parser above: if the regex stops matching, or a new
+    // namespace file is added in a shape it does not recognise, every
     // assertion below would pass by comparing two empty objects.
+    expect(FILES.length).toBeGreaterThan(10);
     expect(Object.keys(en).length).toBeGreaterThan(300);
     expect(Object.keys(vi).length).toBeGreaterThan(300);
+  });
+
+  it('keeps each key in exactly one namespace file', () => {
+    // `merged()` throws on a duplicate; this states the rule out loud so
+    // the failure reads as a rule rather than as a crash.
+    expect(() => merged('en')).not.toThrow();
+    expect(() => merged('vi')).not.toThrow();
   });
 
   it('defines every key in both languages', () => {

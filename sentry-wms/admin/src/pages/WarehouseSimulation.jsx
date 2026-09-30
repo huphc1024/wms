@@ -298,7 +298,7 @@ export default function WarehouseSimulation() {
     setLoading(false);
     if (!res?.ok) {
       const data = await res?.json().catch(() => ({}));
-      setError(data?.error || t('sim.loadError'));
+      setError(data?.error || t('warehouseSimulation.loadError'));
       return;
     }
     setMapData(await res.json());
@@ -845,12 +845,12 @@ export default function WarehouseSimulation() {
     <div className="warehouse-simulation-page">
       <PageHeader title={warehouseTitle}>
         <button type="button" className="btn btn-sm" onClick={loadMap} disabled={loading}>
-          {loading ? t('sim.loading') : t('sim.refresh')}
+          {loading ? t('warehouseSimulation.loading') : t('warehouseSimulation.refresh')}
         </button>
       </PageHeader>
 
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
-      {!warehouseId && <p style={{ color: 'var(--text-secondary)' }}>{t('sim.selectWarehouse')}</p>}
+      {!warehouseId && <p style={{ color: 'var(--text-secondary)' }}>{t('warehouseSimulation.selectWarehouse')}</p>}
 
       {mapData && (
         <>
