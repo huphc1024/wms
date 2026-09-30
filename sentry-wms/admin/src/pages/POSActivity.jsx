@@ -159,8 +159,8 @@ export default function POSActivity() {
             <div className="pos-panel-title">Today's revenue mix</div>
             <div className="pos-panel-note">how the money came in</div>
             <SplitBar title="Channel" segs={[
-              { label: 'Counter', cents: t.counter_cents || 0, color: '#c4722a' },
-              { label: 'Phone', cents: t.phone_cents || 0, color: '#1e5f8a' },
+              { label: 'Counter', cents: t.counter_cents || 0, color: 'var(--accent)' },
+              { label: 'Phone', cents: t.phone_cents || 0, color: 'var(--info)' },
             ]} />
             <SplitBar title="Tender" segs={tenderSegs(summary?.tenders)} />
           </div>

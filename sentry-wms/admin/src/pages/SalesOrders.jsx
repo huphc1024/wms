@@ -993,7 +993,7 @@ export default function SalesOrders() {
                 whiteSpace: 'pre-wrap',
               }}>
                 <div style={{
-                  fontSize: 11, fontWeight: 700, color: '#b87333',
+                  fontSize: 11, fontWeight: 700, color: 'var(--accent)',
                   letterSpacing: 0.4, marginBottom: 4,
                 }}>NOTE</div>
                 <div style={{ fontSize: 13, lineHeight: 1.4 }}>{selectedSO.memo}</div>

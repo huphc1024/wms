@@ -918,7 +918,7 @@ function ShipTodayBubble({ row, onClick }) {
       <span
         style={{
           fontSize: 44, lineHeight: 1, fontWeight: 700,
-          color: '#1f9d55',
+          color: 'var(--success)',
         }}
         aria-label="caught up"
         title="No orders need to ship for this channel"
@@ -1137,7 +1137,7 @@ function LocalPickupView({ warehouseId }) {
                       Edit
                     </button>
                     {status === 'SHIPPED' ? (
-                      <span style={{ fontSize: 12, color: '#1f9d55', fontWeight: 600 }}>Picked up &#10003;</span>
+                      <span style={{ fontSize: 12, color: 'var(--success)', fontWeight: 600 }}>Picked up &#10003;</span>
                     ) : (
                       <button
                         className="btn btn-sm btn-danger"

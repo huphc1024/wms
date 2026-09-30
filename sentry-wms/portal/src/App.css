@@ -434,22 +434,25 @@ select.form-input {
 /* ── Tables ────────────────────────────────────── */
 .table-wrap { overflow-x: auto; }
 
+/* One table on this app is still written out by hand -- the line editor
+   on the new-order form, which is too specific to go through DataTable.
+   It sits under an antd table on the same screens, so these rules are
+   measured off a rendered <Table> rather than approximated. */
 .data-table { width: 100%; border-collapse: collapse; }
 
 .data-table th {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border-dark);
+  padding: 12px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 14px;
+  font-weight: 600;
   text-align: left;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
 .data-table td {
-  padding: 8px 10px;
+  padding: 12px 14px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
@@ -480,20 +483,50 @@ select.form-input {
 .pagination-buttons { display: flex; align-items: center; gap: 8px; }
 
 /* ── Tags ──────────────────────────────────────── */
+/* Shaped like antd's Tag, and like the admin panel's: a 4px rectangle
+   with a border in a tint of its own hue. The two apps show the same
+   order in the same statuses, and a pill here against a rectangle there
+   made them look like different systems. */
 .tag {
   display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
+  padding: 0 7px;
   font-size: 12px;
+  line-height: 20px;
   font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
 }
 
-.tag-success { background: var(--success-bg); color: var(--success); }
-.tag-warning { background: var(--warning-bg); color: var(--warning); }
-.tag-danger { background: var(--danger-bg); color: var(--danger); }
-.tag-info { background: var(--info-bg); color: var(--info); }
-.tag-muted { background: var(--surface); color: var(--text-secondary); }
+.tag-success {
+  background: var(--success-bg);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 28%, transparent);
+}
+
+.tag-warning {
+  background: var(--warning-bg);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 28%, transparent);
+}
+
+.tag-danger {
+  background: var(--danger-bg);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 28%, transparent);
+}
+
+.tag-info {
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: color-mix(in srgb, var(--info) 28%, transparent);
+}
+
+.tag-muted {
+  background: var(--surface);
+  color: var(--text-secondary);
+  border-color: var(--border-dark);
+}
 
 /* ── Dashboard ─────────────────────────────────── */
 .stat-grid {

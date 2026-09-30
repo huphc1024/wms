@@ -58,8 +58,8 @@ export default function ChangePassword() {
           role="alert"
           className="forced-change-banner"
           style={{
-            background: '#8e2716',
-            color: '#fdf4e3',
+            background: 'var(--danger)',
+            color: 'var(--on-accent)',
             padding: '14px 18px',
             borderRadius: 6,
             marginBottom: 20,

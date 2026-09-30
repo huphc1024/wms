@@ -217,8 +217,8 @@ export default function InterWarehouseTransfers() {
 
       <div className="settings-section">
         <h3>Create Transfer</h3>
-        {error && <div className="form-error" style={{ color: '#c0392b', marginBottom: 12 }}>{error}</div>}
-        {success && <div className="form-success" style={{ color: '#27ae60', marginBottom: 12 }}>{success}</div>}
+        {error && <div className="form-error" style={{ color: 'var(--danger)', marginBottom: 12 }}>{error}</div>}
+        {success && <div className="form-success" style={{ color: 'var(--success)', marginBottom: 12 }}>{success}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-row">

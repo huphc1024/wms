@@ -165,7 +165,7 @@ export default function Adjustments() {
       <div className="settings-section">
         <h3>Create Adjustment</h3>
 
-        {success && <div className="alert alert-success" style={{ marginBottom: 12, padding: '8px 12px', background: '#d4edda', color: '#155724', borderRadius: 8 }}>{success}</div>}
+        {success && <div className="alert alert-success" style={{ marginBottom: 12, padding: '8px 12px', background: 'var(--success-bg)', color: 'var(--success)', borderRadius: 8 }}>{success}</div>}
         {error && <div className="alert alert-error" style={{ marginBottom: 12, padding: '8px 12px', background: 'var(--danger-bg)', color: 'var(--danger)', borderRadius: 8 }}>{error}</div>}
 
         <form onSubmit={handleSubmit}>
