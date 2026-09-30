@@ -1,13 +1,40 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLocale } from '../i18n/locale.jsx';
+import { UNCONVERTED } from '../i18n/migrationStatus.js';
 
 const ATTRS = ['placeholder', 'title', 'aria-label'];
 
 /**
  * Keep Vietnamese labels in `.content` by translating exact dictionary
  * phrases whenever React rewrites the DOM.
+ *
+ * Scaffolding, on its way out. It matches on the English phrase, which
+ * means it cannot tell a label from a value: a zone genuinely named
+ * "Test" in the database renders as "Thử", and an operator reading that
+ * code off the screen types the wrong thing into the handheld. The fix
+ * is keyed lookups on every page, and this only has to survive until
+ * the last one lands.
+ *
+ * Until then it runs on a page only while that page is still listed in
+ * migrationStatus. A converted page therefore stands on its own the
+ * moment its entry is removed -- anything missed during the conversion
+ * shows up on that page immediately, rather than staying hidden until
+ * this file is deleted and every remaining page breaks at once.
  */
+
+/** Does `pathname` match a route pattern, treating `:params` as wildcards? */
+function matches(pattern, pathname) {
+  const a = pattern.split('/');
+  const b = pathname.split('/');
+  if (a.length !== b.length) return false;
+  return a.every((seg, i) => seg.startsWith(':') || seg === b[i]);
+}
+
+function stillSwept(pathname) {
+  return UNCONVERTED.some((page) => page.routes.some((r) => matches(r, pathname)));
+}
+
 export default function ContentTranslator({ rootSelector = '.content' }) {
   const { locale, tx } = useLocale();
   const location = useLocation();
@@ -15,6 +42,7 @@ export default function ContentTranslator({ rootSelector = '.content' }) {
 
   useEffect(() => {
     if (locale !== 'vi') return undefined;
+    if (!stillSwept(location.pathname)) return undefined;
 
     function translateNode(node) {
       if (node.nodeType === Node.TEXT_NODE) {
