@@ -38,7 +38,7 @@ const MESSAGE_CALLS = [
 ];
 
 /** Callees whose string arguments are addresses and codes, never copy. */
-const NOT_COPY = /\b(api\.(get|post|put|patch|delete)|fetch|navigate|URLSearchParams|querySelector(All)?|getItem|setItem|removeItem|console\.(log|warn|error|info)|new URL|encodeURIComponent|localStorage|sessionStorage)\s*\(/;
+const NOT_COPY = /\b(api\.(get|post|put|patch|delete)|fetch|navigate|URLSearchParams|querySelector(All)?|getItem|setItem|removeItem|console\.(log|warn|error|info)|new URL|encodeURIComponent|localStorage|sessionStorage|setLocale|setMode|setTheme)\s*\(/;
 
 /**
  * Vietnamese lowercase letters, so a hardcoded Vietnamese string counts
@@ -66,6 +66,10 @@ function looksLikeCopy(s) {
   if (/^(https?:|\/|\.{1,2}\/)/.test(t)) return false;
   // CSS values that happen to be words.
   if (/^(none|auto|inherit|initial|unset|center|left|right|top|bottom|flex|grid|block|inline|hidden|visible|pointer|nowrap|bold|normal|column|row|absolute|relative|fixed|sticky|small|middle|large|primary|default|horizontal|vertical|ascend|descend|checked|text|button|submit|number|email|password|date|search|file)$/i.test(t)) return false;
+  // Flags and enum values, lowercase only and deliberately
+  // case-SENSITIVE: 'true' is an attribute value, 'True' is a word
+  // somebody reads, and the same goes for 'all' beside 'All'.
+  if (/^(true|false|asc|desc|all|any|vi|en)$/.test(t)) return false;
   // Code that happened to sit between a `>` and a `<`. An arrow
   // function inside a render prop is the common case:
   // `render: (r) => r.parent_so_number || <span>` reads to a line-based
@@ -127,9 +131,13 @@ export function detectLiterals(source) {
     //     Rule 1 cannot see these -- it stops at the braces -- and this
     //     is where the hand-rolled locale ternaries live, which are
     //     exactly the ones this migration exists to delete.
+    // A className is never copy, and it is built from string fragments
+    // that read like words: `sidebar-link${isActive ? ' active' : ''}`.
+    const inClassName = /\bclassName\s*=/.test(scrubbed);
+
     for (const m of scrubbed.matchAll(/\{[^{}]*\}/g)) {
       let expr = m[0];
-      if (NOT_COPY.test(expr)) continue;
+      if (inClassName || NOT_COPY.test(expr)) continue;
       // The right-hand side of a comparison is an enum value, not copy:
       // in `{mode === 'shrink' ? 'Reduce' : 'Add'}` only the last two
       // are read by anyone.
@@ -137,7 +145,14 @@ export function detectLiterals(source) {
       // Same for the value of a key that names a variant rather than
       // carrying text -- `{ type: 'error', message: 'Chọn một pallet' }`
       // has one string a user reads and one the code branches on.
-      expr = expr.replace(/\b(type|kind|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour):\s*'[^']*'/g, '');
+      const VARIANT_KEY = 'type|kind|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|q|className|active|per_page';
+      expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*'[^']*'`, 'g'), '');
+      // ...and their array form, e.g. `pageKeys: ['warehouses', 'bins']`.
+      expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*\\[[^\\]]*\\]`, 'g'), '');
+      // A default in a destructured parameter list --
+      // `function Editor({ listIdPrefix = 'order' })`. Object literals
+      // in JSX assign with `:`, never `=`, so this cannot swallow copy.
+      expr = expr.replace(/\b\w+\s*=\s*'[^']*'/g, '');
       for (const s of expr.matchAll(/'([^']{2,})'/g)) add(s[1], 'jsx-expr');
     }
 

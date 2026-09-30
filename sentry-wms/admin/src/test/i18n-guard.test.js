@@ -37,13 +37,14 @@ const SRC = `${globalThis.process.cwd()}/src`;
  * reach empty too.
  */
 const UNCONVERTED_COMPONENTS = [
-  'components/DataTable.jsx',
-  'components/OrderLineEditor.jsx',
-  'components/Sidebar.jsx',
-  'components/SkuBarcodeAutocomplete.jsx',
-  'components/TopBar.jsx',
+  // Orphaned, not pending. Nothing outside components/warehouse-map/
+  // imports any of it, konva does not appear in the built bundle, and
+  // the live floor plan is WarehouseSimulation.jsx, which draws without
+  // it. Translating 1,375 lines of code that does not ship would be
+  // waste; deleting it is a separate decision with its own commit, so
+  // until then it sits here with the reason attached rather than
+  // silently.
   'components/warehouse-map/LayoutEditorToolbar.jsx',
-  'App.jsx',
 ];
 
 const exempt = new Set([

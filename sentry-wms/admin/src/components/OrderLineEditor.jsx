@@ -1,4 +1,5 @@
 import SkuBarcodeAutocomplete from './SkuBarcodeAutocomplete.jsx';
+import { useLocale } from '../i18n/locale.jsx';
 import { emptyOrderLine } from '../utils/orderLines.js';
 
 /**
@@ -7,6 +8,7 @@ import { emptyOrderLine } from '../utils/orderLines.js';
  * utils/orderLines.js so this file exports only a component.
  */
 export default function OrderLineEditor({ lines, onChange, listIdPrefix = 'order', disabled = false }) {
+  const { t } = useLocale();
   function updateLine(index, patch) {
     onChange(lines.map((line, i) => (i === index ? { ...line, ...patch } : line)));
   }
@@ -26,9 +28,9 @@ export default function OrderLineEditor({ lines, onChange, listIdPrefix = 'order
       <table className="data-table" style={{ width: '100%' }}>
         <thead>
           <tr>
-            <th style={{ width: '55%' }}>SKU</th>
-            <th style={{ width: '25%' }}>Quantity</th>
-            <th style={{ width: '20%' }} aria-label="Remove line" />
+            <th style={{ width: '55%' }}>{t('common.sku')}</th>
+            <th style={{ width: '25%' }}>{t('common.quantity')}</th>
+            <th style={{ width: '20%' }} aria-label={t('orderLineEditor.removeLine')} />
           </tr>
         </thead>
         <tbody>
@@ -39,7 +41,7 @@ export default function OrderLineEditor({ lines, onChange, listIdPrefix = 'order
                   className="form-input mono"
                   listId={`${listIdPrefix}-sku-${index}`}
                   minChars={2}
-                  placeholder="Gõ hoặc scan SKU / barcode"
+                  placeholder={t('orderLineEditor.skuPlaceholder')}
                   value={line.sku}
                   disabled={disabled}
                   onChange={(value) => updateLine(index, { sku: value, item: null })}
@@ -73,8 +75,8 @@ export default function OrderLineEditor({ lines, onChange, listIdPrefix = 'order
                   className="btn btn-sm"
                   onClick={() => removeLine(index)}
                   disabled={disabled || (lines.length === 1 && !line.sku && !line.quantity_ordered)}
-                  aria-label="Remove line"
-                  title="Remove line"
+                  aria-label={t('orderLineEditor.removeLine')}
+                  title={t('orderLineEditor.removeLine')}
                 >
                   &#10005;
                 </button>
@@ -90,7 +92,7 @@ export default function OrderLineEditor({ lines, onChange, listIdPrefix = 'order
         disabled={disabled}
         style={{ marginTop: 8 }}
       >
-        + Add line
+        {t('orderLineEditor.addLine')}
       </button>
     </div>
   );

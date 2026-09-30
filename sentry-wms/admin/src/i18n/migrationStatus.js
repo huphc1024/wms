@@ -37,7 +37,6 @@ export const UNCONVERTED = [
   { file: 'pages/Inventory.jsx', routes: ['/inventory'] },
   { file: 'pages/Invoices.jsx', routes: ['/invoices'] },
   { file: 'pages/Items.jsx', routes: ['/items'] },
-  { file: 'pages/Login.jsx', routes: ['/login'] },
   { file: 'pages/Notifications.jsx', routes: ['/notifications'] },
   { file: 'pages/POSActivity.jsx', routes: ['/pos-activity'] },
   { file: 'pages/Pallets.jsx', routes: ['/pallets'] },

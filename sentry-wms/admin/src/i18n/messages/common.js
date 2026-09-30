@@ -3,6 +3,9 @@
  */
 
 export const en = {
+  'errors.printAllFailed': 'Could not render picking tickets.',
+  'errors.printFailed': 'Could not render picking ticket.',
+  'errors.changePasswordFailed': 'Could not load change-password form.',
   'errors.api.validation': 'One or more fields have invalid values.',
   'errors.api.unsupportedMedia': 'That request format is not supported.',
   'errors.api.badCredentials': 'Wrong username or password.',
@@ -108,6 +111,9 @@ export const en = {
 };
 
 export const vi = {
+  'errors.printAllFailed': 'Không dựng được phiếu lấy hàng.',
+  'errors.printFailed': 'Không dựng được phiếu lấy hàng.',
+  'errors.changePasswordFailed': 'Không tải được biểu mẫu đổi mật khẩu.',
   'errors.api.validation': 'Một hoặc nhiều trường không hợp lệ.',
   'errors.api.unsupportedMedia': 'Định dạng yêu cầu không được hỗ trợ.',
   'errors.api.badCredentials': 'Sai tên đăng nhập hoặc mật khẩu.',

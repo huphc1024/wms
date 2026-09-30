@@ -20,6 +20,7 @@ import * as data from './data.js';
 import * as inventory from './inventory.js';
 import * as items from './items.js';
 import * as purchaseOrders from './purchaseOrders.js';
+import * as orderLineEditor from './orderLineEditor.js';
 import * as putaway from './putaway.js';
 import * as receiving from './receiving.js';
 import * as rma from './rma.js';
@@ -31,7 +32,7 @@ import * as warehouseSimulation from './warehouseSimulation.js';
 import * as warehouses from './warehouses.js';
 import * as zones from './zones.js';
 
-const PARTS = [bins, chrome, common, dashboard, data, inventory, items, purchaseOrders, putaway, receiving, rma, salesOrders, settings, status, users, warehouseSimulation, warehouses, zones];
+const PARTS = [bins, chrome, common, dashboard, data, inventory, items, orderLineEditor, purchaseOrders, putaway, receiving, rma, salesOrders, settings, status, users, warehouseSimulation, warehouses, zones];
 
 export const messages = {
   en: Object.assign({}, ...PARTS.map((p) => p.en)),
