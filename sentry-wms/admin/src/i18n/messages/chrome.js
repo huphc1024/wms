@@ -4,6 +4,7 @@
  */
 
 export const en = {
+  'topbar.apiVersion': 'API version {version}',
   'auth.changePassword': 'Change Password',
   'auth.changePasswordFailed': 'Could not change password. Please try again.',
   'auth.chooseNewPassword': 'please choose a new admin password before continuing.',
@@ -114,6 +115,7 @@ export const en = {
 };
 
 export const vi = {
+  'topbar.apiVersion': 'Phiên bản API {version}',
   'auth.changePassword': 'Đổi mật khẩu',
   'auth.changePasswordFailed': 'Không đổi được mật khẩu. Vui lòng thử lại.',
   'auth.chooseNewPassword': 'hãy chọn mật khẩu quản trị mới trước khi tiếp tục.',

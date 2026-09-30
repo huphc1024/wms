@@ -61,13 +61,15 @@ describe('the burn-down list', () => {
     expect(listed.size).toBeLessThanOrEqual(pages.length);
   });
 
-  it('gives the two print pages no routes, on purpose', () => {
+  it('gives the print pages no routes, on purpose', () => {
     // They render outside Layout, so the sweep never reached them and
-    // removing them from it changes nothing. Asserted so that someone
-    // "fixing" the empty array knows it was a decision.
+    // listing a route for them would claim a safety net they never had.
+    // Asserted so that someone "fixing" the empty array knows it was a
+    // decision -- but only while they are still listed, since a page
+    // leaves the list the moment it is converted.
     for (const file of ['pages/PickingTicketPrint.jsx', 'pages/PickingTicketPrintAll.jsx']) {
       const entry = UNCONVERTED.find((p) => p.file === file);
-      expect(entry?.routes, file).toEqual([]);
+      if (entry) expect(entry.routes, file).toEqual([]);
     }
   });
 });

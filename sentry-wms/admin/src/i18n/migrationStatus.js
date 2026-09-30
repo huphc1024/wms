@@ -41,8 +41,6 @@ export const UNCONVERTED = [
   { file: 'pages/POSActivity.jsx', routes: ['/pos-activity'] },
   { file: 'pages/Pallets.jsx', routes: ['/pallets'] },
   { file: 'pages/PickingBatches.jsx', routes: ['/picking-batches'] },
-  { file: 'pages/PickingTicketPrint.jsx', routes: [] },
-  { file: 'pages/PickingTicketPrintAll.jsx', routes: [] },
   { file: 'pages/PickingTickets.jsx', routes: ['/picking-tickets'] },
   { file: 'pages/PreferredBins.jsx', routes: ['/data/preferred-bins'] },
   { file: 'pages/PurchaseOrders.jsx', routes: ['/purchase-orders'] },

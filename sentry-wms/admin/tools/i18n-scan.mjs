@@ -8,11 +8,37 @@
  * Shares its detector with src/test/i18n-guard.test.js, so what this
  * prints is exactly what the guard enforces.
  */
-import { readFileSync } from 'node:fs';
-import { detectLiterals } from '../src/i18n/detectLiterals.js';
+import { readFileSync, readdirSync } from 'node:fs';
+import { detectLiterals, setKnownPhrases } from '../src/i18n/detectLiterals.js';
 import { UNCONVERTED } from '../src/i18n/migrationStatus.js';
-import { messages } from '../src/i18n/messages/index.js';
 import { extraVi } from '../src/i18n/extraVi.js';
+
+/**
+ * Read the message tables as text rather than importing the index.
+ *
+ * The index assembles itself with Vite's `import.meta.glob`, which the
+ * app and the test runner both understand and plain node does not --
+ * and this script runs under plain node. Reading the files is also what
+ * the table tests do, so the two agree on what a namespace file looks
+ * like.
+ */
+const MSG_DIR = new URL('../src/i18n/messages/', import.meta.url);
+const messages = { en: {}, vi: {} };
+for (const file of readdirSync(MSG_DIR)) {
+  if (!file.endsWith('.js') || file === 'index.js') continue;
+  const source = readFileSync(new URL(file, MSG_DIR), 'utf8');
+  for (const locale of ['en', 'vi']) {
+    const start = source.indexOf(`export const ${locale} = {`);
+    if (start === -1) continue;
+    const block = source.slice(start, source.indexOf('\n};', start));
+    // Both quote styles -- a value containing an apostrophe is written
+    // with double quotes.
+    const PAIR = /^\s*'([^']+)':\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"),/gm;
+    for (const [, key, single, double] of block.matchAll(PAIR)) {
+      messages[locale][key] = single ?? double;
+    }
+  }
+}
 
 /** English phrase -> Vietnamese, the same map the dictionary builds. */
 const known = new Map(Object.entries(extraVi));
@@ -37,6 +63,8 @@ for (const [key, en] of Object.entries(messages.en)) {
   const target = SHARED.test(key) ? keyFor : hintFor;
   if (!target.has(en)) target.set(en, key);
 }
+
+setKnownPhrases(new Set([...known.keys(), ...Object.values(messages.en)]));
 
 const SURFACE = {
   'jsx-text': '', message: 'msg', template: 'msg',

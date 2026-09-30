@@ -170,7 +170,7 @@ export default function TopBar({ forced = false }) {
         {serverVersion && (
           <span
             className="topbar-version"
-            title={`API version ${serverVersion}`}
+            title={t('topbar.apiVersion', { version: serverVersion })}
             style={{
               marginLeft: 10,
               fontSize: 13,

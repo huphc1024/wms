@@ -32,8 +32,13 @@ function tableIn(source, locale) {
   if (start === -1) return {};
   const block = source.slice(start, source.indexOf('\n};', start));
   const out = {};
-  for (const [, key, value] of block.matchAll(/^\s*'([^']+)':\s*'((?:[^'\\]|\\.)*)',/gm)) {
-    out[key] = value;
+  // Both quote styles: a value containing an apostrophe is written with
+  // double quotes, and a parser that only knew single ones reported the
+  // key as missing from that language -- a parity failure with nothing
+  // actually wrong.
+  const PAIR = /^\s*'([^']+)':\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)"),/gm;
+  for (const [, key, single, double] of block.matchAll(PAIR)) {
+    out[key] = single ?? double;
   }
   return out;
 }

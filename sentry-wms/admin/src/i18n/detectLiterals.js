@@ -53,10 +53,17 @@ const VOWEL = new RegExp(`[aeiou${VI}]`, 'i');
 
 /** A string nobody reads as prose: codes, symbols, single glyphs. */
 function looksLikeCopy(s) {
-  const t = s.trim();
+  // Strip HTML entities first: `&larr; Back` is a back link whose text
+  // the entity would otherwise hide behind punctuation.
+  const t = s.replace(/&[a-zA-Z]+;|&#\d+;/g, ' ').trim();
   if (t.length < 2) return false;
+  // Anything the app already has a translation for is copy by
+  // definition, whatever its shape. This is how short trade terms --
+  // 'Qty', 'UPC', 'SKU', 'PO' -- get through a test that otherwise
+  // rejects them as codes, and it needs no separate list to maintain.
+  if (KNOWN_PHRASES.has(t)) return true;
   // Needs a word of two or more letters containing a vowel -- excludes
-  // 'SKU', 'PO', 'UPC', 'ID', '×', '▸', '—', 'N/A'.
+  // 'ID', '×', '▸', '—', 'N/A'.
   if (!WORD.test(t)) return false;
   if (!VOWEL.test(t)) return false;
   // Punctuation left over from a bad split, e.g. ', label:'.
@@ -74,8 +81,38 @@ function looksLikeCopy(s) {
   // function inside a render prop is the common case:
   // `render: (r) => r.parent_so_number || <span>` reads to a line-based
   // scan as the text "r.parent_so_number ||".
-  if (/[|&]{2}|=>|[(){};]|\w\.\w|\?\?|\+\+|===|!==/.test(t)) return false;
+  //
+  // `{}` is exempt: it is the placeholder this module substitutes for an
+  // interpolated value, so leaving it in the check rejected every
+  // sentence built around one -- which is the class of string a
+  // dictionary can never fix and the one most worth finding.
+  const withoutPlaceholders = t.replace(/\{\}/g, '');
+  if (/[|&]{2}|=>|[(){};]|\w\.\w|\?\?|\+\+|===|!==/.test(withoutPlaceholders)) return false;
+  // A template that builds a class name or a DOM id, not a sentence:
+  // `topbar-lang-btn${i}`, `col-${n}`, `modal modal-${size}`,
+  // `create-rma-line-${id}`. They are lowercase ASCII tokens, possibly
+  // hyphen-joined and space-separated, with no punctuation and no
+  // capital -- which no sentence in either language looks like. Applied
+  // only to strings carrying a placeholder, so an ordinary lowercase
+  // fragment elsewhere is untouched.
+  // Removing the placeholder leaves a dangling separator -- `col-${n}`
+  // becomes `col-` -- so trim those before matching.
+  const skeleton = withoutPlaceholders.replace(/^[-_. ]+|[-_. ]+$/g, '');
+  if (t.includes('{}') && /^[a-z0-9]+([-_. ][a-z0-9]+)*$/.test(skeleton)) return false;
   return true;
+}
+
+/**
+ * English phrases the app already knows how to translate.
+ *
+ * Set by `setKnownPhrases` so this module stays independent of the
+ * message tables -- the guard and the scanner each load them their own
+ * way, and neither should be forced through the other's.
+ */
+let KNOWN_PHRASES = new Set();
+
+export function setKnownPhrases(phrases) {
+  KNOWN_PHRASES = phrases instanceof Set ? phrases : new Set(phrases);
 }
 
 const COMMENT = /^\s*(\{?\/\*|\*|\/\/)/;
@@ -125,6 +162,17 @@ export function detectLiterals(source) {
 
     // 1. JSX text between tags, e.g. `>Keep Backorder<`
     for (const m of scrubbed.matchAll(/>([^<>{}\n]+)</g)) add(m[1], 'jsx-text');
+
+    // 1a. Text a value interrupts: `>Order #{orderNumber}<` and
+    //     `>Must ship by: {formatDateOnly(d)}<`. Rule 1 stops at the
+    //     brace and sees two fragments too short to look like copy, so
+    //     these read as fully translated when they are not translated
+    //     at all. The value collapses to `{}` -- enough to name a key
+    //     and to show the shape the sentence needs.
+    for (const m of scrubbed.matchAll(/>([^<>\n]*\{[^<>\n]*)</g)) {
+      const merged = m[1].replace(/\{[^{}]*\}/g, '{}').replace(/\s+/g, ' ').trim();
+      if (merged !== '{}') add(merged, 'jsx-split');
+    }
 
     // 1b. Strings inside a JSX expression container, e.g.
     //     `{vi ? 'Đã xảy ra lỗi' : 'Something went wrong'}`.

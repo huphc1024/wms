@@ -8,31 +8,19 @@
  * keys live in the file its name points at, and retiring a namespace is
  * deleting a file.
  *
+ * Files are picked up by globbing the directory rather than by an import
+ * list. Forty-seven pages are still to be converted, and an import list
+ * would be forty-seven chances to add the file and forget the line --
+ * which fails silently, as a page rendering its key names instead of its
+ * text. Dropping a file in is now the whole of the registration.
+ *
  * The exported shape is unchanged -- `{ messages: { en, vi } }` -- so
- * locale.jsx did not have to learn about any of this.
+ * locale.jsx never had to learn about any of this.
  */
 
-import * as bins from './bins.js';
-import * as chrome from './chrome.js';
-import * as common from './common.js';
-import * as dashboard from './dashboard.js';
-import * as data from './data.js';
-import * as inventory from './inventory.js';
-import * as items from './items.js';
-import * as purchaseOrders from './purchaseOrders.js';
-import * as orderLineEditor from './orderLineEditor.js';
-import * as putaway from './putaway.js';
-import * as receiving from './receiving.js';
-import * as rma from './rma.js';
-import * as salesOrders from './salesOrders.js';
-import * as settings from './settings.js';
-import * as status from './status.js';
-import * as users from './users.js';
-import * as warehouseSimulation from './warehouseSimulation.js';
-import * as warehouses from './warehouses.js';
-import * as zones from './zones.js';
-
-const PARTS = [bins, chrome, common, dashboard, data, inventory, items, orderLineEditor, purchaseOrders, putaway, receiving, rma, salesOrders, settings, status, users, warehouseSimulation, warehouses, zones];
+const PARTS = Object.values(
+  import.meta.glob('./*.js', { eager: true }),
+).filter((m) => m.en && m.vi);
 
 export const messages = {
   en: Object.assign({}, ...PARTS.map((p) => p.en)),
