@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, fonts, radii } from '../../theme/styles';
+import { colors, fonts, mapColors, radii } from '../../theme/styles';
 
 const PREVIEW_SCALE = 5.5;
 
@@ -113,7 +113,7 @@ export default function WarehouseFloorPlan({
                 key={`${path.path_id || path.label}-${index}`}
                 p1={pt}
                 p2={path.points[index + 1]}
-                color={path.path_type === 'FORKLIFT' ? '#2563eb' : '#16a34a'}
+                color={path.path_type === 'FORKLIFT' ? mapColors.route : mapColors.walkway}
                 widthM={path.width_m || 2}
               />
             ))}
@@ -134,8 +134,8 @@ export default function WarehouseFloorPlan({
                   top: m(g.y_m),
                   width: m(g.w_m),
                   height: m(g.h_m),
-                  borderColor: highlighted ? colors.accent : '#94a3b8',
-                  backgroundColor: highlighted ? 'rgba(196, 30, 58, 0.12)' : 'rgba(255,255,255,0.92)',
+                  borderColor: highlighted ? colors.accent : mapColors.muted,
+                  backgroundColor: highlighted ? mapColors.highlightFill : mapColors.gridFill,
                   transform: [{ rotate: `${g.rotation_deg || 0}deg` }],
                 },
               ]}
@@ -147,7 +147,7 @@ export default function WarehouseFloorPlan({
       </View>
       <View style={styles.legend}>
         <Text style={styles.legendItem}>■ Luồng xe nâng</Text>
-        <Text style={[styles.legendItem, { color: '#16a34a' }]}>■ Lối đi bộ an toàn</Text>
+        <Text style={[styles.legendItem, { color: mapColors.walkway }]}>■ Lối đi bộ an toàn</Text>
       </View>
     </View>
   );
@@ -171,22 +171,22 @@ const styles = StyleSheet.create({
   },
   canvas: {
     position: 'relative',
-    backgroundColor: '#eef2ff',
+    backgroundColor: mapColors.fill,
     borderRadius: radii.small,
     overflow: 'hidden',
   },
   warehouse: {
     position: 'absolute',
     borderWidth: 1,
-    borderColor: '#475569',
-    backgroundColor: '#fafafa',
+    borderColor: mapColors.borderStrong,
+    backgroundColor: mapColors.surface,
     borderRadius: 4,
   },
   zone: {
     position: 'absolute',
     borderWidth: 1,
-    borderColor: '#cbd5e1',
-    backgroundColor: 'rgba(255,255,255,0.55)',
+    borderColor: mapColors.border,
+    backgroundColor: mapColors.zoneFill,
     borderLeftWidth: 3,
   },
   rack: {
@@ -208,6 +208,6 @@ const styles = StyleSheet.create({
   legendItem: {
     fontFamily: fonts.mono,
     fontSize: 9,
-    color: '#2563eb',
+    color: mapColors.route,
   },
 });

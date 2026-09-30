@@ -20,25 +20,30 @@ const ROOT = `${globalThis.process.cwd()}/src`;
 const ADMIN_CSS = `${globalThis.process.cwd()}/../admin/src/App.css`;
 
 /**
- * Read the palette out of the file as text rather than importing it.
+ * Read the palettes out of the file as text rather than importing it.
  * styles.js pulls in react-native, whose source is Flow, which the test
- * runner cannot parse -- and the palette is a flat list of literals, so
+ * runner cannot parse -- and a palette is a flat list of literals, so
  * there is nothing to execute.
  */
-const colors = (() => {
-  const source = readFileSync(`${ROOT}/theme/styles.js`, 'utf8');
-  const start = source.indexOf('export const colors = {');
+const source = readFileSync(`${ROOT}/theme/styles.js`, 'utf8');
+
+function paletteNamed(name) {
+  const start = source.indexOf(`const ${name} = {`);
+  if (start === -1) throw new Error(`no ${name} palette in styles.js`);
   const block = source.slice(start, source.indexOf('\n};', start));
   const out = {};
-  for (const [, name, value] of block.matchAll(/^\s*(\w+):\s*'([^']+)',/gm)) {
-    out[name] = value;
+  for (const [, key, value] of block.matchAll(/^\s*(\w+):\s*'([^']+)',/gm)) {
+    out[key] = value;
   }
   return out;
-})();
+}
 
-function adminTokens() {
+const colors = paletteNamed('LIGHT');
+const dark = paletteNamed('DARK');
+
+function adminTokens(selector = ':root') {
   const css = readFileSync(ADMIN_CSS, 'utf8');
-  const start = css.indexOf(':root {');
+  const start = css.indexOf(`${selector} {`);
   const block = css.slice(start, css.indexOf('\n}', start));
   const out = {};
   for (const [, name, value] of block.matchAll(/^\s*(--[\w-]+):\s*([^;]+);/gm)) {
@@ -102,26 +107,38 @@ describe('one brand across three apps', () => {
     ['infoBg', '--info-bg'],
   ];
 
-  it.runIf(admin).each(PAIRS)('%s matches the admin panel\'s %s', (name, token) => {
+  const adminDark = (() => {
+    try { return adminTokens(':root[data-theme="dark"]'); } catch { return null; }
+  })();
+
+  it.runIf(admin).each(PAIRS)('light %s matches the admin panel\'s %s', (name, token) => {
     expect(admin[token]).toBeDefined();
     expect(colors[name].toLowerCase()).toBe(admin[token]);
   });
+
+  // --copper is the one colour the web keeps identical across modes, so
+  // it has no entry in the dark block to compare against.
+  it.runIf(adminDark).each(PAIRS.filter(([name]) => name !== 'copper'))(
+    'dark %s matches the admin panel\'s %s',
+    (name, token) => {
+      expect(adminDark[token]).toBeDefined();
+      expect(dark[name].toLowerCase()).toBe(adminDark[token]);
+    }
+  );
 });
 
-describe('palette contrast', () => {
+describe.each([['light', colors], ['dark', dark]])('%s palette contrast', (_mode, c) => {
   const AA = 4.5;
 
-  it('keeps body and secondary text readable on both surfaces', () => {
-    for (const bg of [colors.background, colors.cardBg]) {
-      expect(contrast(colors.textPrimary, bg)).toBeGreaterThanOrEqual(AA);
-      expect(contrast(colors.textSecondary, bg)).toBeGreaterThanOrEqual(AA);
+  it('keeps body and secondary text readable on every surface', () => {
+    for (const bg of [c.background, c.cardBg, c.canvas]) {
+      expect(contrast(c.textPrimary, bg)).toBeGreaterThanOrEqual(AA);
+      expect(contrast(c.textSecondary, bg)).toBeGreaterThanOrEqual(AA);
     }
   });
 
   it('keeps a button label readable on the accent fill', () => {
-    // A picker reads this at arm's length under warehouse lighting, so
-    // the lighter copper the web uses in dark mode is not an option here.
-    expect(contrast(colors.onAccent, colors.accent)).toBeGreaterThanOrEqual(AA);
+    expect(contrast(c.onAccent, c.accent)).toBeGreaterThanOrEqual(AA);
   });
 
   it('keeps every status colour readable on its own tint', () => {
@@ -130,7 +147,39 @@ describe('palette contrast', () => {
       ['danger', 'dangerBg'], ['info', 'infoBg'], ['accent', 'accentBg'],
     ];
     for (const [fg, bg] of pairs) {
-      expect(contrast(colors[fg], colors[bg]), fg).toBeGreaterThanOrEqual(AA);
+      expect(contrast(c[fg], c[bg]), fg).toBeGreaterThanOrEqual(AA);
+    }
+  });
+
+  it('keeps every status colour readable on the surfaces behind it', () => {
+    // A status colour is read on a card, on the screen behind the card,
+    // and inside its own tint. Checking one of the three is how the
+    // warning colour got to production at 4.43:1 on amber.
+    for (const key of ['success', 'warning', 'danger', 'info', 'accent']) {
+      for (const bg of ['background', 'cardBg', 'canvas']) {
+        expect(contrast(c[key], c[bg]), `${key} on ${bg}`).toBeGreaterThanOrEqual(AA);
+      }
+    }
+  });
+});
+
+describe('the floor plan has both ramps', () => {
+  // It draws in blue-grey rather than the brand palette, so it is not
+  // covered by the checks above -- but it is the screen a picker opens
+  // in a dim aisle, and a light drawing there is the worst place for one.
+  const light = paletteNamed('MAP_LIGHT');
+  const dark2 = paletteNamed('MAP_DARK');
+
+  it('defines the same keys in both', () => {
+    expect(Object.keys(dark2).sort()).toEqual(Object.keys(light).sort());
+  });
+
+  it('keeps the route and walkway lines visible on their own fills', () => {
+    for (const [ramp, name] of [[light, 'light'], [dark2, 'dark']]) {
+      for (const key of ['route', 'walkway']) {
+        expect(contrast(ramp[key], ramp.fill), `${name} ${key}`).toBeGreaterThanOrEqual(3);
+        expect(contrast(ramp[key], ramp.surface), `${name} ${key}`).toBeGreaterThanOrEqual(3);
+      }
     }
   });
 });
