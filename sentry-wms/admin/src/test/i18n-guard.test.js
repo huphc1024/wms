@@ -1,0 +1,111 @@
+/**
+ * Fails when a converted page still writes a user-visible string into
+ * its markup.
+ *
+ * The burn-down works like this: every page starts listed in
+ * migrationStatus.js, which both exempts it here and keeps the DOM
+ * sweep running on it. Converting a page means removing that one entry,
+ * in the same commit — so the page loses its safety net and gains this
+ * gate at the same moment. The list only ever shrinks, and when it is
+ * empty the sweep can be deleted.
+ *
+ * The detector is shared with tools/i18n-scan.mjs on purpose. A scanner
+ * that reported a different set from the gate would let a page look
+ * finished while the gate stayed red, or — worse — look finished and
+ * pass.
+ *
+ * Static rather than render-based, the same trade the mobile theming
+ * gate makes. Rendering forty-nine antd pages in a suite that already
+ * needs testTimeout: 20000 would multiply its runtime, and would still
+ * only see the branches that happen to render: a literal on an error
+ * path or inside a closed modal is invisible to it. Static gives
+ * file:line, which is what a burn-down needs.
+ */
+
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it, expect } from 'vitest';
+import { detectLiterals } from '../i18n/detectLiterals.js';
+import { UNCONVERTED } from '../i18n/migrationStatus.js';
+
+const SRC = `${globalThis.process.cwd()}/src`;
+
+/**
+ * Components are not on the burn-down list yet — they are converted in
+ * their own phase, before the pages that render them. Until then they
+ * are exempt as a group rather than individually, and this set has to
+ * reach empty too.
+ */
+const UNCONVERTED_COMPONENTS = [
+  'components/DataTable.jsx',
+  'components/ErrorBoundary.jsx',
+  'components/OrderLineEditor.jsx',
+  'components/Sidebar.jsx',
+  'components/SkuBarcodeAutocomplete.jsx',
+  'components/TopBar.jsx',
+  'components/warehouse-map/LayoutEditorToolbar.jsx',
+  'App.jsx',
+];
+
+const exempt = new Set([
+  ...UNCONVERTED.map((p) => p.file),
+  ...UNCONVERTED_COMPONENTS,
+]);
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (!['__tests__', 'test', 'i18n'].includes(name)) walk(path, out);
+    } else if (name.endsWith('.jsx')) {
+      out.push(path);
+    }
+  }
+  return out;
+}
+
+/** Path relative to src/, with forward slashes, matching the lists above. */
+const rel = (path) => path.slice(SRC.length + 1).split('\\').join('/');
+
+const FILES = walk(SRC);
+
+describe('i18n burn-down', () => {
+  it('finds files to check', () => {
+    // If the walk breaks, every assertion below passes by checking
+    // nothing at all.
+    expect(FILES.length).toBeGreaterThan(50);
+  });
+
+  it('leaves no user-visible literal in a converted file', () => {
+    const offenders = [];
+    for (const path of FILES) {
+      if (exempt.has(rel(path))) continue;
+      for (const hit of detectLiterals(readFileSync(path, 'utf8'))) {
+        offenders.push(`${rel(path)}:${hit.line} [${hit.kind}] ${hit.text}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
+  it('exempts only files that exist', () => {
+    const known = new Set(FILES.map(rel));
+    const stale = [...exempt].filter((f) => !known.has(f));
+    expect(stale).toEqual([]);
+  });
+
+  it('exempts only files that still need it', () => {
+    // The assertion that makes the burn-down terminate. Without it, an
+    // entry for an already-clean page lingers forever and the list
+    // stops meaning anything. A page going clean turns this red until
+    // somebody removes its entry.
+    const pointless = [...exempt].filter((f) => {
+      const path = join(SRC, f);
+      try {
+        return detectLiterals(readFileSync(path, 'utf8')).length === 0;
+      } catch {
+        return false;
+      }
+    });
+    expect(pointless).toEqual([]);
+  });
+});

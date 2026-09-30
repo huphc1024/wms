@@ -1,0 +1,175 @@
+/**
+ * Find user-visible string literals in a page or component.
+ *
+ * One detector, two callers: `tools/i18n-scan.mjs` prints what it finds
+ * so a conversion can be worked through, and `src/test/i18n-guard.test.js`
+ * fails on what it finds in a converted file. If they used separate
+ * rules, the scanner would report a set the guard does not enforce, and
+ * a page would look finished while the guard stayed red -- or worse,
+ * look finished and pass.
+ *
+ * Line-based rather than a real JSX parse, which is the same trade the
+ * mobile theming gate makes: cheap, no jsdom, exact file:line output,
+ * and false positives handled by narrow ignore rules rather than by
+ * loosening the match.
+ */
+
+/**
+ * Props whose value a user reads. Deliberately a closed list -- a
+ * catch-all would sweep in className, key, type and every data-*.
+ */
+export const TEXT_PROPS = [
+  'title', 'placeholder', 'aria-label', 'alt', 'label',
+  'emptyMessage', 'fallbackMessage', 'okText', 'cancelText',
+  'confirmText', 'tooltip', 'description',
+];
+
+/**
+ * Function names whose string argument is shown to somebody. Copy
+ * handed to a setter is as user-visible as copy in the markup, and it
+ * is the kind that only appears on an error path -- exactly what a
+ * render-based check would miss.
+ */
+const MESSAGE_CALLS = [
+  'setError', 'setNotice', 'setBanner', 'setSuccess', 'setSuccessBanner',
+  'setActionError', 'setCancelError', 'setDeleteError', 'setFormError',
+  'setMessage', 'setStatusMessage', 'throw new Error',
+  'window.confirm', 'window.alert', 'confirm', 'alert',
+];
+
+/** Callees whose string arguments are addresses and codes, never copy. */
+const NOT_COPY = /\b(api\.(get|post|put|patch|delete)|fetch|navigate|URLSearchParams|querySelector(All)?|getItem|setItem|removeItem|console\.(log|warn|error|info)|new URL|encodeURIComponent|localStorage|sessionStorage)\s*\(/;
+
+/**
+ * Vietnamese lowercase letters, so a hardcoded Vietnamese string counts
+ * as copy too. Twenty-two files write Vietnamese straight into their
+ * markup -- those pages show Vietnamese even when English is selected,
+ * which is the same bug as the English ones, just pointing the other
+ * way. An ASCII-only test would walk straight past all of them.
+ */
+const VI = 'àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ';
+const WORD = new RegExp(`[a-z${VI}]{2,}`);
+const VOWEL = new RegExp(`[aeiou${VI}]`, 'i');
+
+/** A string nobody reads as prose: codes, symbols, single glyphs. */
+function looksLikeCopy(s) {
+  const t = s.trim();
+  if (t.length < 2) return false;
+  // Needs a word of two or more letters containing a vowel -- excludes
+  // 'SKU', 'PO', 'UPC', 'ID', '×', '▸', '—', 'N/A'.
+  if (!WORD.test(t)) return false;
+  if (!VOWEL.test(t)) return false;
+  // Punctuation left over from a bad split, e.g. ', label:'.
+  if (/^[\s,;:.|/\\-]+/.test(t)) return false;
+  // Identifiers and paths: snake_case, kebab-case, dotted, URLs.
+  if (/^[a-z0-9]+([._-][a-z0-9]+)+$/i.test(t)) return false;
+  if (/^(https?:|\/|\.{1,2}\/)/.test(t)) return false;
+  // CSS values that happen to be words.
+  if (/^(none|auto|inherit|initial|unset|center|left|right|top|bottom|flex|grid|block|inline|hidden|visible|pointer|nowrap|bold|normal|column|row|absolute|relative|fixed|sticky|small|middle|large|primary|default|horizontal|vertical|ascend|descend|checked|text|button|submit|number|email|password|date|search|file)$/i.test(t)) return false;
+  // Code that happened to sit between a `>` and a `<`. An arrow
+  // function inside a render prop is the common case:
+  // `render: (r) => r.parent_so_number || <span>` reads to a line-based
+  // scan as the text "r.parent_so_number ||".
+  if (/[|&]{2}|=>|[(){};]|\w\.\w|\?\?|\+\+|===|!==/.test(t)) return false;
+  return true;
+}
+
+const COMMENT = /^\s*(\{?\/\*|\*|\/\/)/;
+
+/**
+ * Escape hatch for the cases a line-based scan gets wrong — an enum
+ * value that reads like a sentence, a string built for a URL. Marks one
+ * line, so each use is visible in review rather than a file-wide opt
+ * out.
+ *
+ *   const kind = 'shrink'; // i18n-ignore
+ */
+const IGNORE = /\/\/\s*i18n-ignore|\/\*\s*i18n-ignore\s*\*\//;
+
+/**
+ * @param {string} source  file contents
+ * @returns {{line: number, text: string, kind: string}[]}
+ */
+export function detectLiterals(source) {
+  const out = [];
+  const lines = source.split('\n');
+  let inBlockComment = false;
+
+  lines.forEach((raw, i) => {
+    const line = raw;
+    const lineNo = i + 1;
+
+    // Block comments, including the JSX `{/* ... */}` form.
+    if (inBlockComment) {
+      if (line.includes('*/')) inBlockComment = false;
+      return;
+    }
+    if (COMMENT.test(line)) {
+      if (/\/\*/.test(line) && !line.includes('*/')) inBlockComment = true;
+      return;
+    }
+    if (/^\s*import\s|^\s*export\s+\{/.test(line)) return;
+    if (IGNORE.test(line)) return;
+
+    const add = (text, kind) => {
+      if (looksLikeCopy(text)) out.push({ line: lineNo, text: text.trim(), kind });
+    };
+
+    // A string already wrapped in t() is done; blank the calls out so
+    // their arguments are not re-reported.
+    const scrubbed = line.replace(/\bt\(\s*'[^']*'(\s*,[^)]*)?\)/g, 't(_)');
+
+    // 1. JSX text between tags, e.g. `>Keep Backorder<`
+    for (const m of scrubbed.matchAll(/>([^<>{}\n]+)</g)) add(m[1], 'jsx-text');
+
+    // 1b. Strings inside a JSX expression container, e.g.
+    //     `{vi ? 'Đã xảy ra lỗi' : 'Something went wrong'}`.
+    //     Rule 1 cannot see these -- it stops at the braces -- and this
+    //     is where the hand-rolled locale ternaries live, which are
+    //     exactly the ones this migration exists to delete.
+    for (const m of scrubbed.matchAll(/\{[^{}]*\}/g)) {
+      let expr = m[0];
+      if (NOT_COPY.test(expr)) continue;
+      // The right-hand side of a comparison is an enum value, not copy:
+      // in `{mode === 'shrink' ? 'Reduce' : 'Add'}` only the last two
+      // are read by anyone.
+      expr = expr.replace(/[!=]==?\s*'[^']*'/g, '');
+      // Same for the value of a key that names a variant rather than
+      // carrying text -- `{ type: 'error', message: 'Chọn một pallet' }`
+      // has one string a user reads and one the code branches on.
+      expr = expr.replace(/\b(type|kind|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour):\s*'[^']*'/g, '');
+      for (const s of expr.matchAll(/'([^']{2,})'/g)) add(s[1], 'jsx-expr');
+    }
+
+    // 2. String props from the closed list above.
+    for (const prop of TEXT_PROPS) {
+      const re = new RegExp(`\\b${prop}\\s*=\\s*"([^"]+)"|\\b${prop}\\s*=\\s*\\{\\s*'([^']+)'\\s*\\}|\\b${prop}:\\s*'([^']+)'`, 'g');
+      for (const m of scrubbed.matchAll(re)) add(m[1] ?? m[2] ?? m[3], `prop:${prop}`);
+    }
+
+    // 3. Copy handed to a setter or thrown.
+    for (const fn of MESSAGE_CALLS) {
+      const re = new RegExp(`${fn.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\(\\s*'([^']+)'`, 'g');
+      for (const m of scrubbed.matchAll(re)) add(m[1], 'message');
+    }
+
+    // 4. Template literals that build a sentence around a value. No
+    //    dictionary can ever match these, so they are always work.
+    if (!NOT_COPY.test(scrubbed)) {
+      for (const m of scrubbed.matchAll(/`([^`]*\$\{[^`]*)`/g)) {
+        const text = m[1].replace(/\$\{[^}]*\}/g, '{}');
+        add(text, 'template');
+      }
+    }
+  });
+
+  // One report per distinct string per file: a column label repeated in
+  // two tabs is one decision, not two.
+  const seen = new Set();
+  return out.filter((hit) => {
+    const id = `${hit.kind}|${hit.text}`;
+    if (seen.has(id)) return false;
+    seen.add(id);
+    return true;
+  });
+}

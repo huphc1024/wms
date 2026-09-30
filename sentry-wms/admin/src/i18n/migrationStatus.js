@@ -20,7 +20,6 @@ export const UNCONVERTED = [
   { file: 'pages/AuditLog.jsx', routes: ['/audit-log'] },
   { file: 'pages/Backorders.jsx', routes: ['/backorders'] },
   { file: 'pages/Bins.jsx', routes: ['/data/bins'] },
-  { file: 'pages/ChangePassword.jsx', routes: ['/change-password'] },
   { file: 'pages/Channels.jsx', routes: ['/channels'] },
   { file: 'pages/ConsumerGroups.jsx', routes: ['/consumer-groups'] },
   { file: 'pages/CustomerUsers.jsx', routes: ['/customer-users'] },
