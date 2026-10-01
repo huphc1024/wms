@@ -25,7 +25,6 @@ export const UNCONVERTED = [
   { file: 'pages/InboundActivity.jsx', routes: ['/inbound'] },
   { file: 'pages/Integrations.jsx', routes: ['/integrations'] },
   { file: 'pages/InterWarehouseTransfers.jsx', routes: ['/inter-warehouse-transfers'] },
-  { file: 'pages/Pallets.jsx', routes: ['/pallets'] },
   { file: 'pages/PickingBatches.jsx', routes: ['/picking-batches'] },
   { file: 'pages/PickingTickets.jsx', routes: ['/picking-tickets'] },
   { file: 'pages/PreferredBins.jsx', routes: ['/data/preferred-bins'] },
@@ -36,8 +35,6 @@ export const UNCONVERTED = [
   { file: 'pages/Returns.jsx', routes: ['/returns'] },
   { file: 'pages/Settings.jsx', routes: ['/settings'] },
   { file: 'pages/VehicleMovements.jsx', routes: ['/vehicle-movements'] },
-  { file: 'pages/Vendors.jsx', routes: ['/vendors'] },
-  { file: 'pages/Warehouses.jsx', routes: ['/data/warehouses'] },
   { file: 'pages/Zones.jsx', routes: ['/data/zones'] },
 ];
 

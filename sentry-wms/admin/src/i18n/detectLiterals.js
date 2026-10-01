@@ -78,6 +78,9 @@ function looksLikeCopy(s) {
   // Identifiers and paths: snake_case, kebab-case, dotted, URLs.
   if (/^[a-z0-9]+([._-][a-z0-9]+)+$/i.test(t)) return false;
   if (/^(https?:|\/|\.{1,2}\/)/.test(t)) return false;
+  // A query-string fragment a URL template was built from:
+  // `&warehouse_id=${id}`. It never reaches a screen as words.
+  if (/^[?&]\w+=/.test(s.trim())) return false;
   // CSS values that happen to be words. The list holds only words no
   // screen would use as a label: `medium`, `cover` and `both` are CSS
   // too, and are left out, because a missed string ships untranslated

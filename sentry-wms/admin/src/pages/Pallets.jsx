@@ -5,8 +5,10 @@ import PageHeader from '../components/PageHeader.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Modal from '../components/Modal.jsx';
 import { useWarehouse } from '../warehouse.jsx';
+import { useLocale } from '../i18n/locale.jsx';
 
 export default function Pallets() {
+  const { t } = useLocale();
   const { warehouseId, warehouse } = useWarehouse();
   const [pallets, setPallets] = useState([]);
   const [page, setPage] = useState(1);
@@ -59,7 +61,7 @@ export default function Pallets() {
   async function generatePalletCode() {
     const selectedWarehouseId = Number(form.warehouse_id || warehouseId);
     if (!selectedWarehouseId) {
-      alert('Chọn kho trước khi tạo mã pallet');
+      alert(t('pallets.pickWarehouseFirst'));
       return;
     }
     const res = await api.get(`/admin/pallets/next-code?warehouse_id=${selectedWarehouseId}`);
@@ -74,94 +76,94 @@ export default function Pallets() {
   }
 
   const columns = [
-    { key: 'pallet_code', label: 'Pallet' },
-    { key: 'pallet_barcode', label: 'QR / Barcode' },
-    { key: 'sku', label: 'SKU' },
-    { key: 'quantity', label: 'Qty' },
-    { key: 'expiry_date', label: 'Hạn dùng' },
-    { key: 'bin_id', label: 'Bin' },
-    { key: 'status', label: 'Status' },
+    { key: 'pallet_code', labelKey: 'warehouseSimulation.pallet' },
+    { key: 'pallet_barcode', labelKey: 'pallets.qrBarcode' },
+    { key: 'sku', labelKey: 'common.sku' },
+    { key: 'quantity', labelKey: 'common.qty' },
+    { key: 'expiry_date', labelKey: 'warehouseSimulation.expiry' },
+    { key: 'bin_id', labelKey: 'common.bin' },
+    { key: 'status', labelKey: 'common.status' },
   ];
 
   return (
     <div>
-      <PageHeader title="Pallets">
+      <PageHeader title={t('nav.pallets')}>
         <button className="btn btn-primary" onClick={() => {
           setShowCreate(true);
           setForm({ warehouse_id: warehouseId || '' });
-        }}>Tạo pallet</button>
+        }}>{t('warehouseSimulation.createPallet')}</button>
       </PageHeader>
       <DataTable columns={columns} data={pallets} pagination={pagination} onPageChange={setPage} />
 
       {showCreate && (
-        <Modal title="New Pallet" onClose={() => setShowCreate(false)} footer={
+        <Modal title={t('pallets.newPallet')} onClose={() => setShowCreate(false)} footer={
           <>
-            <button className="btn" onClick={() => setShowCreate(false)}>Cancel</button>
-            <button className="btn btn-primary" onClick={createPallet}>Create</button>
+            <button className="btn" onClick={() => setShowCreate(false)}>{t('common.cancel')}</button>
+            <button className="btn btn-primary" onClick={createPallet}>{t('common.create')}</button>
           </>
         }>
           <div className="form-row">
             <div className="form-group">
-              <label>Pallet code</label>
+              <label>{t('warehouseSimulation.palletCode')}</label>
               <div style={{ display: 'flex', gap: 8 }}>
                 <input className="form-input" placeholder={`${warehouse?.warehouse_code || 'KHO'}-PLT-00001`} value={form.pallet_code || ''} onChange={(e) => setForm({ ...form, pallet_code: e.target.value })} />
-                <button type="button" className="btn" onClick={generatePalletCode}>Tạo mã</button>
+                <button type="button" className="btn" onClick={generatePalletCode}>{t('pallets.generateCode')}</button>
               </div>
-              <small style={{ color: 'var(--text-secondary)' }}>QR sẽ chứa chính mã pallet này.</small>
+              <small style={{ color: 'var(--text-secondary)' }}>{t('pallets.qrHint')}</small>
             </div>
             <div className="form-group">
-              <label>Item ID (gán khi nhập hàng nếu để trống)</label>
+              <label>{t('pallets.itemIdLabel')}</label>
               <input className="form-input" value={form.item_id || ''} onChange={(e) => setForm({ ...form, item_id: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Customer canonical_id (optional)</label>
+              <label>{t('pallets.customerCanonicalId')}</label>
               <input className="form-input" value={form.customer_id || ''} onChange={(e) => setForm({ ...form, customer_id: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Warehouse ID</label>
+              <label>{t('pallets.warehouseId')}</label>
               <input className="form-input" value={form.warehouse_id || ''} onChange={(e) => setForm({ ...form, warehouse_id: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Bin ID</label>
+              <label>{t('pallets.binId')}</label>
               <input className="form-input" value={form.bin_id || ''} onChange={(e) => setForm({ ...form, bin_id: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Quantity</label>
+              <label>{t('salesOrders.quantity')}</label>
               <input className="form-input" type="number" value={form.quantity || ''} onChange={(e) => setForm({ ...form, quantity: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Weight (kg)</label>
+              <label>{t('pallets.weightKg')}</label>
               <input className="form-input" type="number" value={form.weight_kg || ''} onChange={(e) => setForm({ ...form, weight_kg: e.target.value })} />
             </div>
           </div>
           <div className="form-group">
-            <label>Lot code</label>
+            <label>{t('pallets.lotCode')}</label>
             <input className="form-input" value={form.lot_code || ''} onChange={(e) => setForm({ ...form, lot_code: e.target.value })} />
           </div>
           <div className="form-group">
-            <label>Hạn sử dụng</label>
+            <label>{t('warehouseSimulation.expiry')}</label>
             <input className="form-input" type="date" value={form.expiry_date || ''} onChange={(e) => setForm({ ...form, expiry_date: e.target.value })} />
           </div>
         </Modal>
       )}
 
       {labelPallet && (
-        <Modal title="Nhãn QR pallet" onClose={() => setLabelPallet(null)} footer={
+        <Modal title={t('pallets.qrLabelTitle')} onClose={() => setLabelPallet(null)} footer={
           <>
-            <button className="btn" onClick={() => setLabelPallet(null)}>Đóng</button>
-            <button className="btn btn-primary" onClick={() => window.print()}>In nhãn</button>
+            <button className="btn" onClick={() => setLabelPallet(null)}>{t('common.close')}</button>
+            <button className="btn btn-primary" onClick={() => window.print()}>{t('pallets.printLabel')}</button>
           </>
         }>
           <div style={{ display: 'grid', justifyItems: 'center', gap: 12, padding: 12, textAlign: 'center' }}>
             <QRCodeSVG value={labelPallet.pallet_barcode || labelPallet.pallet_code} size={200} level="M" includeMargin />
             <strong style={{ fontSize: 18 }}>{labelPallet.pallet_code}</strong>
-            <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>Quét QR này trong Mobile → Sơ đồ kho để tìm vị trí pallet.</span>
+            <span style={{ color: 'var(--text-secondary)', fontSize: 13 }}>{t('pallets.scanHint')}</span>
           </div>
         </Modal>
       )}
