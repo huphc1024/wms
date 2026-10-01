@@ -19,19 +19,15 @@ export const UNCONVERTED = [
   { file: 'pages/Adjustments.jsx', routes: ['/adjustments'] },
   { file: 'pages/AuditLog.jsx', routes: ['/audit-log'] },
   { file: 'pages/CycleCountApproval.jsx', routes: ['/count-approvals'] },
-  { file: 'pages/CycleCounts.jsx', routes: ['/cycle-counts'] },
   { file: 'pages/Data.jsx', routes: ['/data'] },
   { file: 'pages/Imports.jsx', routes: ['/imports'] },
   { file: 'pages/Integrations.jsx', routes: ['/integrations'] },
   { file: 'pages/InterWarehouseTransfers.jsx', routes: ['/inter-warehouse-transfers'] },
   { file: 'pages/PickingBatches.jsx', routes: ['/picking-batches'] },
   { file: 'pages/PickingTickets.jsx', routes: ['/picking-tickets'] },
-  { file: 'pages/PreferredBins.jsx', routes: ['/data/preferred-bins'] },
   { file: 'pages/PutAway.jsx', routes: ['/putaway'] },
   { file: 'pages/Refunds.jsx', routes: ['/returns/refunds'] },
   { file: 'pages/Returns.jsx', routes: ['/returns'] },
-  { file: 'pages/VehicleMovements.jsx', routes: ['/vehicle-movements'] },
-  { file: 'pages/Zones.jsx', routes: ['/data/zones'] },
 ];
 
 /** Routes still covered by the DOM sweep. */

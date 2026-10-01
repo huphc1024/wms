@@ -8,6 +8,7 @@
 
 export const en = {
   'status.ARCHIVED': 'ARCHIVED',
+  'status.CHECKED_IN': 'CHECKED IN',
   'status.CANCELLED': 'CANCELLED',
   'status.CLOSED': 'CLOSED',
   'status.COMPLETE': 'COMPLETE',
@@ -29,6 +30,7 @@ export const en = {
 
 export const vi = {
   'status.ARCHIVED': 'LƯU TRỮ',
+  'status.CHECKED_IN': 'ĐÃ VÀO CỔNG',
   'status.CANCELLED': 'ĐÃ HỦY',
   'status.CLOSED': 'ĐÓNG',
   'status.COMPLETE': 'HOÀN TẤT',

@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Modal from '../components/Modal.jsx';
 import { useWarehouse } from '../warehouse.jsx';
+import { useLocale } from '../i18n/locale.jsx';
 
 const EMPTY = {
   movement_type: 'INBOUND',
@@ -16,6 +17,7 @@ const EMPTY = {
 };
 
 export default function VehicleMovements() {
+  const { t } = useLocale();
   const { warehouseId } = useWarehouse();
   const [movements, setMovements] = useState([]);
   const [form, setForm] = useState(null);
@@ -39,11 +41,11 @@ export default function VehicleMovements() {
 
   async function createMovement() {
     if (!warehouseId) {
-      setError('Chọn kho trước');
+      setError(t('vehicleMovements.pickWarehouseFirst'));
       return;
     }
     if (!form?.movement_type || !form?.vehicle_plate) {
-      setError('Loại và biển số là bắt buộc');
+      setError(t('vehicleMovements.typeAndPlateRequired'));
       return;
     }
     setBusy(true);
@@ -82,10 +84,10 @@ export default function VehicleMovements() {
   }
 
   const columns = [
-    { key: 'recorded_at', label: 'Thời gian', render: (row) => (row.recorded_at || '').replace('T', ' ').slice(0, 19) },
-    { key: 'movement_type', label: 'Loại' },
-    { key: 'vehicle_plate', label: 'Biển số', render: (row) => <span className="mono">{row.vehicle_plate}</span> },
-    { key: 'driver_name', label: 'Tài xế', render: (row) => row.driver_name || '—' },
+    { key: 'recorded_at', labelKey: 'vehicleMovements.time', render: (row) => (row.recorded_at || '').replace('T', ' ').slice(0, 19) },
+    { key: 'movement_type', labelKey: 'common.type' },
+    { key: 'vehicle_plate', labelKey: 'vehicleMovements.plate', render: (row) => <span className="mono">{row.vehicle_plate}</span> },
+    { key: 'driver_name', labelKey: 'vehicleMovements.driver', render: (row) => row.driver_name || '—' },
     {
       key: 'reference_number',
       label: 'PO / SO',
@@ -95,10 +97,10 @@ export default function VehicleMovements() {
           : '—'
       ),
     },
-    { key: 'pallet_code', label: 'Pallet', render: (row) => row.pallet_code || '—' },
+    { key: 'pallet_code', labelKey: 'warehouseSimulation.pallet', render: (row) => row.pallet_code || '—' },
     {
       key: 'status',
-      label: 'Trạng thái',
+      labelKey: 'common.status',
       render: (row) => (
         <span className={`status-tag status-${String(row.status).toLowerCase()}`}>{row.status}</span>
       ),
@@ -115,7 +117,7 @@ export default function VehicleMovements() {
               disabled={busy}
               onClick={() => completeMovement(row)}
             >
-              Hoàn tất
+              {t('vehicleMovements.complete')}
             </button>
           )
           : null
@@ -125,18 +127,17 @@ export default function VehicleMovements() {
 
   return (
     <div>
-      <PageHeader title="Xe ra / vào cổng">
+      <PageHeader title={t('nav.vehicleMovements')}>
         <select
           className="form-input"
           style={{ width: 'auto' }}
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
         >
-          <option value="">Tất cả trạng thái</option>
-          <option value="CHECKED_IN">CHECKED_IN</option>
-          <option value="IN_PROGRESS">IN_PROGRESS</option>
-          <option value="COMPLETED">COMPLETED</option>
-          <option value="CANCELLED">CANCELLED</option>
+          <option value="">{t('dashboard.allStatuses')}</option>
+          {['CHECKED_IN', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].map((st) => (
+            <option key={st} value={st}>{t(`status.${st}`)}</option>
+          ))}
         </select>
         <button
           type="button"
@@ -149,12 +150,12 @@ export default function VehicleMovements() {
             });
           }}
         >
-          Check-in xe
+          {t('vehicleMovements.checkIn')}
         </button>
       </PageHeader>
 
       {!warehouseId && (
-        <div className="alert alert-info">Chọn kho ở thanh điều hướng để xem phiên cổng.</div>
+        <div className="alert alert-info">{t('vehicleMovements.pickWarehouse')}</div>
       )}
       {error && <div className="alert alert-error" style={{ marginBottom: 12 }}>{error}</div>}
 
@@ -162,13 +163,13 @@ export default function VehicleMovements() {
 
       {form && (
         <Modal
-          title="Check-in xe tại cổng"
+          title={t('vehicleMovements.checkInTitle')}
           onClose={() => setForm(null)}
           footer={(
             <>
-              <button type="button" className="btn" onClick={() => setForm(null)}>Hủy</button>
+              <button type="button" className="btn" onClick={() => setForm(null)}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={createMovement}>
-                Lưu phiên
+                {t('vehicleMovements.saveSession')}
               </button>
             </>
           )}
@@ -176,7 +177,7 @@ export default function VehicleMovements() {
           {error && <div className="alert alert-error">{error}</div>}
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="vm-type">Loại *</label>
+              <label htmlFor="vm-type">{t('vehicleMovements.typeRequired')}</label>
               <select
                 id="vm-type"
                 className="form-input"
@@ -188,12 +189,12 @@ export default function VehicleMovements() {
                   reference_id: '',
                 })}
               >
-                <option value="INBOUND">INBOUND (nhận hàng)</option>
-                <option value="OUTBOUND">OUTBOUND (xuất hàng)</option>
+                <option value="INBOUND">{t('vehicleMovements.inbound')}</option>
+                <option value="OUTBOUND">{t('vehicleMovements.outbound')}</option>
               </select>
             </div>
             <div className="form-group">
-              <label htmlFor="vm-plate">Biển số *</label>
+              <label htmlFor="vm-plate">{t('vehicleMovements.plateRequired')}</label>
               <input
                 id="vm-plate"
                 className="form-input"
@@ -204,7 +205,7 @@ export default function VehicleMovements() {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="vm-driver">Tài xế</label>
+              <label htmlFor="vm-driver">{t('vehicleMovements.driver')}</label>
               <input
                 id="vm-driver"
                 className="form-input"
@@ -214,19 +215,21 @@ export default function VehicleMovements() {
             </div>
             <div className="form-group">
               <label htmlFor="vm-ref-id">
-                {form.movement_type === 'INBOUND' ? 'PO id' : 'SO id'}
+                {t(form.movement_type === 'INBOUND'
+                  ? 'vehicleMovements.poId'
+                  : 'vehicleMovements.soId')}
               </label>
               <input
                 id="vm-ref-id"
                 className="form-input"
                 value={form.reference_id}
                 onChange={(e) => setForm({ ...form, reference_id: e.target.value })}
-                placeholder="ID số trên hệ thống"
+                placeholder={t('vehicleMovements.idPlaceholder')}
               />
             </div>
           </div>
           <div className="form-group">
-            <label htmlFor="vm-pallet">Pallet id (tuỳ chọn)</label>
+            <label htmlFor="vm-pallet">{t('vehicleMovements.palletId')}</label>
             <input
               id="vm-pallet"
               className="form-input"
@@ -235,7 +238,7 @@ export default function VehicleMovements() {
             />
           </div>
           <div className="form-group">
-            <label htmlFor="vm-notes">Ghi chú</label>
+            <label htmlFor="vm-notes">{t('common.notes')}</label>
             <textarea
               id="vm-notes"
               className="form-input"
