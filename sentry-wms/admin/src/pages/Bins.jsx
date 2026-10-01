@@ -368,7 +368,7 @@ export default function Bins() {
             <span>{detail.max_volume_cuft != null ? `${(detail.max_volume_cuft / M3_TO_CUFT).toFixed(3)} m³` : '-'}</span>
             <span className="detail-label">{t('bins.pickSeq')}</span><span>{detail.pick_sequence ?? '-'}</span>
             <span className="detail-label">{t('bins.putawaySeq')}</span><span>{detail.putaway_sequence ?? '-'}</span>
-            <span className="detail-label">{t('bins.notes')}</span><span>{detail.description || '-'}</span>
+            <span className="detail-label">{t('common.notes')}</span><span>{detail.description || '-'}</span>
             <span className="detail-label">{t('items.active')}</span>
             <span>{t(detail.is_active ? 'common.yes' : 'common.no')}</span>
           </div>
