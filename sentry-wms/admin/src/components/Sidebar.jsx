@@ -186,19 +186,19 @@ export default function Sidebar() {
   return (
     <nav className="sidebar">
       {navGroups.map((group) => {
-        const isCollapsed = !!collapsed[group.label];
+        const isCollapsed = !!collapsed[group.labelKey];
         return (
-          <div key={group.label} className="sidebar-card">
+          <div key={group.labelKey} className="sidebar-card">
             <div
               className="sidebar-group-label"
               role="button"
               tabIndex={0}
               aria-expanded={!isCollapsed}
-              onClick={() => toggleGroup(group.label)}
+              onClick={() => toggleGroup(group.labelKey)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
-                  toggleGroup(group.label);
+                  toggleGroup(group.labelKey);
                 }
               }}
               style={{

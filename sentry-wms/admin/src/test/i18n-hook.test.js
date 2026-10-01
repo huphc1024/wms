@@ -89,6 +89,49 @@ describe('translation hook', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('never reads .label from a table that carries labelKey', () => {
+    // Renaming a table's `label` to `labelKey` and missing one render
+    // site produces `undefined`, and React renders undefined as
+    // nothing. The dashboard shipped five blank range buttons that
+    // way, and the sidebar keyed every group on `group.label` -- all
+    // undefined, so collapsing one collapsed them all. No crash, no
+    // literal for the other gate to find, no failing test.
+    //
+    // Scoped to the map parameter rather than to any `.label` in the
+    // file: plenty of `row.label` reads are API data, which has
+    // nothing to do with a message key.
+    const offenders = [];
+    for (const file of files) {
+      const source = readFileSync(file, 'utf8');
+      // Tables declared at module scope whose entries carry labelKey.
+      const tables = [...source.matchAll(
+        /^const ([A-Z_][A-Z0-9_]*) = \[([^;]*?)^\];$/gms,
+      )]
+        // A table that declares both is fine: `t(key, fallback)` is the
+        // real signature, and a few tabs pass their English that way.
+        // The bug is reading a field the table no longer defines.
+        .filter(([, , body]) => /\blabelKey\s*:/.test(body)
+          && !/\blabel\s*:/.test(body))
+        .map(([, name]) => name);
+      for (const table of tables) {
+        // `TABLE.map((p) => ...)` -- what is `p` called here?
+        const maps = [...source.matchAll(
+          new RegExp(`\\b${table}\\s*\\.(?:map|forEach|find|filter)\\s*\\(\\(?([\\w]+)`, 'g'),
+        )].map((m) => m[1]).filter(Boolean);
+        for (const param of new Set(maps)) {
+          source.split('\n').forEach((line, i) => {
+            if (new RegExp(`\\b${param}\\.label\\b(?!Key)`).test(line)) {
+              offenders.push(
+                `${file.slice(ROOT.length + 1)}:${i + 1} ${table} -> ${line.trim()}`,
+              );
+            }
+          });
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('finds the components to check', () => {
     // Guards the parser: if the regex stops matching, the assertion
     // below passes by checking nothing.

@@ -66,8 +66,11 @@ function looksLikeCopy(s) {
   // 'ID', '×', '▸', '—', 'N/A'.
   if (!WORD.test(t)) return false;
   if (!VOWEL.test(t)) return false;
-  // Punctuation left over from a bad split, e.g. ', label:'.
-  if (/^[\s,;:.|/\\-]+/.test(t)) return false;
+  // Punctuation left over from a bad split, e.g. ', label:'. A
+  // closing bracket leads the gap between two JSX branches --
+  // `) : expandedSlug ? (` sits between a </div> and a <div> and
+  // reads as text to a line-based scan. No sentence starts this way.
+  if (/^[\s,;:.|/\\)}\]-]+/.test(t)) return false;
   // Identifiers and paths: snake_case, kebab-case, dotted, URLs.
   if (/^[a-z0-9]+([._-][a-z0-9]+)+$/i.test(t)) return false;
   if (/^(https?:|\/|\.{1,2}\/)/.test(t)) return false;
@@ -110,7 +113,14 @@ function looksLikeCopy(s) {
   // Removing the placeholder leaves a dangling separator -- `col-${n}`
   // becomes `col-` -- so trim those before matching.
   const skeleton = withoutPlaceholders.replace(/^[-_. ]+|[-_. ]+$/g, '');
-  if (t.includes('{}') && /^[a-z0-9]+([-_. ][a-z0-9]+)*$/.test(skeleton)) return false;
+  // ...and only when it is short. A class list runs to two or three
+  // words; a sentence runs longer, and an all-lowercase one with a
+  // value in front of it --
+  // `${channel} - orders that need to ship today` -- was being read as
+  // a class name and dropped.
+  const words = skeleton.split(/[-_. ]+/).filter(Boolean).length;
+  if (t.includes('{}') && words <= 3
+    && /^[a-z0-9]+([-_. ][a-z0-9]+)*$/.test(skeleton)) return false;
   return true;
 }
 
@@ -138,6 +148,13 @@ const COMMENT = /^\s*(\{?\/\*|\*|\/\/)/;
  *   const kind = 'shrink'; // i18n-ignore
  */
 const IGNORE = /\/\/\s*i18n-ignore|\/\*\s*i18n-ignore\s*\*\//;
+
+/**
+ * A download filename is built out of a template exactly the way a
+ * sentence is, and the shape test cannot tell `productivity-{}_{}.csv`
+ * from copy -- the separators run together where the values were.
+ */
+const FILENAME_ASSIGN = /\.\bdownload\s*=/;
 
 /**
  * @param {string} source  file contents
@@ -169,7 +186,7 @@ export function detectLiterals(source) {
       return;
     }
     if (/^\s*import\s|^\s*export\s+\{/.test(line)) return;
-    if (IGNORE.test(line)) return;
+    if (IGNORE.test(line) || FILENAME_ASSIGN.test(line)) return;
 
     const add = (text, kind) => {
       if (looksLikeCopy(text)) out.push({ line: lineNo, text: text.trim(), kind });
@@ -226,6 +243,11 @@ export function detectLiterals(source) {
 
     for (const m of own.matchAll(/\{[^{}]*\}/g)) {
       let expr = m[0];
+      // An arrow function in a container is an event handler. Nothing
+      // in it is rendered, and its strings are state values --
+      // `onClick={() => setTab('productivity')}`. A message setter
+      // inside one is still caught, by rule 3, on the same line.
+      if (/^\{\s*\(?[\w, ]*\)?\s*=>/.test(expr)) continue;
       if (inClassName || NOT_COPY.test(expr)) continue;
       // The right-hand side of a comparison is an enum value, not copy:
       // in `{mode === 'shrink' ? 'Reduce' : 'Add'}` only the last two
@@ -234,7 +256,7 @@ export function detectLiterals(source) {
       // Same for the value of a key that names a variant rather than
       // carrying text -- `{ type: 'error', message: 'Chọn một pallet' }`
       // has one string a user reads and one the code branches on.
-      const VARIANT_KEY = 'type|kind|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|q|className|active|per_page';
+      const VARIANT_KEY = 'type|kind|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|fontFamily|textAlign|textTransform|flexDirection|justifyContent|alignItems|alignSelf|whiteSpace|overflow|overflowY|overflowX|cursor|position|display|q|className|active|per_page';
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*'[^']*'`, 'g'), '');
       // ...and their array form, e.g. `pageKeys: ['warehouses', 'bins']`.
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*\\[[^\\]]*\\]`, 'g'), '');
