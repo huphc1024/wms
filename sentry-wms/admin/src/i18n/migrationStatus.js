@@ -51,7 +51,6 @@ export const UNCONVERTED = [
   { file: 'pages/Settings.jsx', routes: ['/settings'] },
   { file: 'pages/Tokens.jsx', routes: ['/api-tokens'] },
   { file: 'pages/TransferOrders.jsx', routes: ['/transfer-orders'] },
-  { file: 'pages/Users.jsx', routes: ['/users'] },
   { file: 'pages/VehicleMovements.jsx', routes: ['/vehicle-movements'] },
   { file: 'pages/Vendors.jsx', routes: ['/vendors'] },
   { file: 'pages/WarehouseSimulation.jsx', routes: ['/warehouse-simulation'] },

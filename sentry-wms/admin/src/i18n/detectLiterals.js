@@ -71,8 +71,11 @@ function looksLikeCopy(s) {
   // Identifiers and paths: snake_case, kebab-case, dotted, URLs.
   if (/^[a-z0-9]+([._-][a-z0-9]+)+$/i.test(t)) return false;
   if (/^(https?:|\/|\.{1,2}\/)/.test(t)) return false;
-  // CSS values that happen to be words.
-  if (/^(none|auto|inherit|initial|unset|center|left|right|top|bottom|flex|grid|block|inline|hidden|visible|pointer|nowrap|bold|normal|column|row|absolute|relative|fixed|sticky|small|middle|large|primary|default|horizontal|vertical|ascend|descend|checked|text|button|submit|number|email|password|date|search|file)$/i.test(t)) return false;
+  // CSS values that happen to be words. The list holds only words no
+  // screen would use as a label: `medium`, `cover` and `both` are CSS
+  // too, and are left out, because a missed string ships untranslated
+  // and nobody reports it -- the exact failure this gate exists for.
+  if (/^(none|auto|inherit|initial|unset|center|left|right|top|bottom|flex|grid|block|inline|hidden|visible|pointer|nowrap|bold|normal|column|row|absolute|relative|fixed|sticky|small|middle|large|primary|default|horizontal|vertical|ascend|descend|checked|text|button|submit|number|email|password|date|search|file|wrap|uppercase|lowercase|capitalize|ellipsis|baseline|stretch|evenly|dashed|dotted)$/i.test(t)) return false;
   // Flags and enum values, lowercase only and deliberately
   // case-SENSITIVE: 'true' is an attribute value, 'True' is a word
   // somebody reads, and the same goes for 'all' beside 'All'.

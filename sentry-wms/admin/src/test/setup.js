@@ -1,5 +1,15 @@
 import '@testing-library/jest-dom';
+import { configure } from '@testing-library/react';
 import { beforeEach } from 'vitest';
+
+/**
+ * `waitFor` and `findBy*` carry their own one-second budget, separate
+ * from vitest's testTimeout, so raising that one never covered them: a
+ * redirect assertion still failed at 1.6s on a busy machine while the
+ * test itself had 20 seconds left. Same bargain as the timeout above --
+ * the assertions are unchanged, only the patience.
+ */
+configure({ asyncUtilTimeout: 10000 });
 
 /**
  * Pin the UI language for the whole suite.
