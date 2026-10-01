@@ -18,8 +18,6 @@
 export const UNCONVERTED = [
   { file: 'pages/Adjustments.jsx', routes: ['/adjustments'] },
   { file: 'pages/AuditLog.jsx', routes: ['/audit-log'] },
-  { file: 'pages/Channels.jsx', routes: ['/channels'] },
-  { file: 'pages/ConsumerGroups.jsx', routes: ['/consumer-groups'] },
   { file: 'pages/CustomerUsers.jsx', routes: ['/customer-users'] },
   { file: 'pages/CycleCountApproval.jsx', routes: ['/count-approvals'] },
   { file: 'pages/CycleCounts.jsx', routes: ['/cycle-counts'] },

@@ -119,6 +119,10 @@ describe('message tables', () => {
       'warehouseSimulation.pallet',
       // Borrowed into Vietnamese unchanged, like "pallet".
       'customers.email',
+      // A marketplace's own name; placeholders that show one.
+      'channels.nameExample',
+      'consumerGroups.connectorIdExample',
+      'consumerGroups.displayNameExample',
     ]);
     // A value made only of dotted slugs is a code sample shown as a
     // placeholder -- `events.poll, snapshot.inventory`. It is the same

@@ -277,6 +277,9 @@ export function detectLiterals(source) {
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*'[^']*'`, 'g'), '');
       // ...and their array form, e.g. `pageKeys: ['warehouses', 'bins']`.
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*\\[[^\\]]*\\]`, 'g'), '');
+      // A curried field setter names a form field, never copy:
+      // `onChange={set('skus')}`.
+      expr = expr.replace(/\bset\(\s*'[^']*'\s*\)/g, '');
       // A default in a destructured parameter list --
       // `function Editor({ listIdPrefix = 'order' })`. Object literals
       // in JSX assign with `:`, never `=`, so this cannot swallow copy.
