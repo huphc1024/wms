@@ -6,6 +6,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import Modal from '../components/Modal.jsx';
 import SkuBarcodeAutocomplete from '../components/SkuBarcodeAutocomplete.jsx';
 import { resolveItemFromScan } from '../utils/itemScanOptions.js';
+import { t as tr } from '../i18n/translate.js';
 
 const ZONE_TYPES = ['RECEIVING', 'STORAGE', 'PICKING', 'STAGING', 'SHIPPING'];
 
@@ -83,9 +84,11 @@ async function postBinsBatch(warehouseId, payloads) {
     if (!res?.ok) {
       const data = await res?.json().catch(() => ({}));
       if (data?.error === 'Permission denied') {
-        throw new Error('Không có quyền tạo ô (cần Simulation hoặc Bins).');
+        throw new Error(tr('warehouseSimulation.noBinPermission'));
       }
-      throw new Error(data?.error || `Không tạo được ô ${body.bin_code}`);
+      throw new Error(data?.error || tr('warehouseSimulation.binCreateFailed', {
+        code: body.bin_code,
+      }));
     }
   }
 }
@@ -114,16 +117,21 @@ function normalizeLotNumber(lot) {
 }
 
 function printSlip(type, pallet, bin) {
-  const title = type === 'inbound' ? 'Phieu nhap pallet' : 'Phieu xuat pallet';
+  // Printed and handed to the floor. The two titles here were
+  // unaccented Vietnamese -- `Phieu nhap pallet`, `Ton` -- which is
+  // what gets typed when a file has no place to put a translation.
+  const title = tr(type === 'inbound'
+    ? 'warehouseSimulation.slipInbound'
+    : 'warehouseSimulation.slipOutbound');
   const w = window.open('', '_blank', 'width=760,height=640');
   if (!w) return;
   const html = `<html><head><title>${title}</title></head><body style="font-family:Arial,sans-serif;padding:20px"><h2>${title}</h2>
     <table style="border-collapse:collapse;width:100%">
-      <tr><td style="border:1px solid #ccc;padding:6px">Pallet ID</td><td style="border:1px solid #ccc;padding:6px">${pallet.pallet_id}</td></tr>
-      <tr><td style="border:1px solid #ccc;padding:6px">SKU</td><td style="border:1px solid #ccc;padding:6px">${pallet.sku}</td></tr>
-      <tr><td style="border:1px solid #ccc;padding:6px">Lot</td><td style="border:1px solid #ccc;padding:6px">${pallet.lot_code || '-'}</td></tr>
-      <tr><td style="border:1px solid #ccc;padding:6px">Ton</td><td style="border:1px solid #ccc;padding:6px">${pallet.quantity_on_hand}</td></tr>
-      <tr><td style="border:1px solid #ccc;padding:6px">Bin</td><td style="border:1px solid #ccc;padding:6px">${bin?.bin_code || '-'}</td></tr>
+      <tr><td style="border:1px solid #ccc;padding:6px">${tr('warehouseSimulation.palletId')}</td><td style="border:1px solid #ccc;padding:6px">${pallet.pallet_id}</td></tr>
+      <tr><td style="border:1px solid #ccc;padding:6px">${tr('common.sku')}</td><td style="border:1px solid #ccc;padding:6px">${pallet.sku}</td></tr>
+      <tr><td style="border:1px solid #ccc;padding:6px">${tr('warehouseSimulation.lot')}</td><td style="border:1px solid #ccc;padding:6px">${pallet.lot_code || '-'}</td></tr>
+      <tr><td style="border:1px solid #ccc;padding:6px">${tr('common.onHand')}</td><td style="border:1px solid #ccc;padding:6px">${pallet.quantity_on_hand}</td></tr>
+      <tr><td style="border:1px solid #ccc;padding:6px">${tr('common.bin')}</td><td style="border:1px solid #ccc;padding:6px">${bin?.bin_code || '-'}</td></tr>
     </table></body></html>`;
   w.document.open(); w.document.write(html); w.document.close(); w.focus(); w.print();
 }
@@ -509,7 +517,9 @@ export default function WarehouseSimulation() {
       item_id: itemId,
       adjustment_type: adjustmentType,
       quantity: qty,
-      reason: `Simulation ${adjustmentType === 'ADD' ? 'inbound' : 'outbound'} ${selected.bin_code}`,
+      // Stored on the adjustment row and read back by the audit trail,
+      // so it stays one language regardless of who made it.
+      reason: /* i18n-ignore */ `Simulation ${adjustmentType === 'ADD' ? 'inbound' : 'outbound'} ${selected.bin_code}`,
       pallet_id: selectedPallet || undefined,
       lot_number: moveLot || undefined,
     }, { silentPermissionDenied: true });
@@ -519,7 +529,9 @@ export default function WarehouseSimulation() {
       setMoveError(apiErrorMessage(data, 'Thao tác thất bại.'));
       return;
     }
-    setMoveMsg(adjustmentType === 'ADD' ? `Đã nhập ${qty} vào ${selected.bin_code}` : `Đã xuất ${qty} khỏi ${selected.bin_code}`);
+    setMoveMsg(t(adjustmentType === 'ADD'
+      ? 'warehouseSimulation.movedIn'
+      : 'warehouseSimulation.movedOut', { qty, bin: selected.bin_code }));
     await loadMap();
   };
 
@@ -854,21 +866,21 @@ export default function WarehouseSimulation() {
 
       {mapData && (
         <>
-          <div className="sim2-legend-bar" aria-label="Chú thích">
+          <div className="sim2-legend-bar" aria-label={t('warehouseSimulation.legend')}>
             <div className="sim2-legend-bar-group">
-              <span className="sim2-legend-item sim2-legend-status sim2-legend-status--empty"><span className="sim2-dot empty" /> Trống</span>
-              <span className="sim2-legend-item sim2-legend-status sim2-legend-status--occupied"><span className="sim2-dot occupied" /> Có hàng</span>
-              <span className="sim2-legend-item sim2-legend-status sim2-legend-status--expired"><span className="sim2-dot expired" /> Sắp hết hạn</span>
+              <span className="sim2-legend-item sim2-legend-status sim2-legend-status--empty"><span className="sim2-dot empty" /> {t('warehouseSimulation.statusEmpty')}</span>
+              <span className="sim2-legend-item sim2-legend-status sim2-legend-status--occupied"><span className="sim2-dot occupied" /> {t('warehouseSimulation.statusOccupied')}</span>
+              <span className="sim2-legend-item sim2-legend-status sim2-legend-status--expired"><span className="sim2-dot expired" /> {t('warehouseSimulation.statusExpiring')}</span>
             </div>
-            <span className="sim2-context-note">Click: Khu → Kệ → Tầng → Ô / Pallet</span>
+            <span className="sim2-context-note">{t('warehouseSimulation.clickPath')}</span>
           </div>
 
           <div className="sim-simple-toolbar">
             <input
               className="form-input sim2-search-input"
               list="warehouse-sku-options"
-              aria-label="Tìm SKU hoặc vị trí"
-              placeholder="Tìm SKU / LOT / Pallet / mã ô…"
+              aria-label={t('warehouseSimulation.searchLabel')}
+              placeholder={t('warehouseSimulation.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter') applySearchQuery(e.target.value); }}
@@ -881,13 +893,13 @@ export default function WarehouseSimulation() {
           </div>
 
           <div className="sim2-metric-grid" style={{ marginBottom: 16 }}>
-            <div className="sim2-metric"><span>Lấp đầy</span><strong>{occupancyPercent}%</strong></div>
-            <div className="sim2-metric"><span>Ô có hàng</span><strong>{occupiedSlots}/{totalSlots}</strong></div>
-            <div className="sim2-metric"><span>Khu</span><strong>{zones.length}</strong></div>
+            <div className="sim2-metric"><span>{t('warehouseSimulation.occupancy')}</span><strong>{occupancyPercent}%</strong></div>
+            <div className="sim2-metric"><span>{t('warehouseSimulation.binsWithStock')}</span><strong>{occupiedSlots}/{totalSlots}</strong></div>
+            <div className="sim2-metric"><span>{t('warehouseSimulation.zone')}</span><strong>{zones.length}</strong></div>
           </div>
 
-          <nav className="sim2-breadcrumb" aria-label="Đường dẫn">
-            <button type="button" className={navStep === 0 ? 'is-active' : ''} onClick={clearNav}>Kho</button>
+          <nav className="sim2-breadcrumb" aria-label={t('warehouseSimulation.breadcrumb')}>
+            <button type="button" className={navStep === 0 ? 'is-active' : ''} onClick={clearNav}>{t('common.warehouse')}</button>
             {selectedZone && (
               <>
                 <span>/</span>
@@ -920,7 +932,7 @@ export default function WarehouseSimulation() {
                   className={navStep === 3 ? 'is-active' : ''}
                   onClick={() => openLevel(selectedLevel)}
                 >
-                  Tầng {selectedLevel}
+                  {t('warehouseSimulation.levelN', { level: selectedLevel })}
                 </button>
               </>
             )}
@@ -930,8 +942,8 @@ export default function WarehouseSimulation() {
             {navStep === 0 && (
               <>
                 <div className="sim-simple-panel-head">
-                  <h3 className="sim-simple-title">Chọn khu</h3>
-                  <button type="button" className="btn btn-sm btn-primary" onClick={openAddZone}>+ Thêm khu</button>
+                  <h3 className="sim-simple-title">{t('warehouseSimulation.pickZone')}</h3>
+                  <button type="button" className="btn btn-sm btn-primary" onClick={openAddZone}>{t('warehouseSimulation.addZone')}</button>
                 </div>
                 <div className="sim2-block-grid">
                   {zones.map((zone) => {
@@ -945,13 +957,19 @@ export default function WarehouseSimulation() {
                       >
                         <strong>{zone.zone_name || zone.zone_code}</strong>
                         <span>{zone.zone_code}</span>
-                        <span>{zone.occupied_bins ?? 0}/{zone.bin_count ?? 0} ô · {zone.rack_count ?? 0} kệ</span>
+                        <span>
+                          {t('warehouseSimulation.zoneCounts', {
+                            occupied: zone.occupied_bins ?? 0,
+                            bins: zone.bin_count ?? 0,
+                            racks: zone.rack_count ?? 0,
+                          })}
+                        </span>
                         <div className="sim2-block-meter" style={{ '--fill': `${fill}%` }} aria-hidden />
-                        <span>{fill}% lấp đầy</span>
+                        <span>{t('warehouseSimulation.percentFull', { percent: fill })}</span>
                       </button>
                     );
                   })}
-                  {!zones.length && <div className="sim2-empty-hint">Chưa có khu trong kho này.</div>}
+                  {!zones.length && <div className="sim2-empty-hint">{t('warehouseSimulation.noZones')}</div>}
                 </div>
               </>
             )}
@@ -959,8 +977,10 @@ export default function WarehouseSimulation() {
             {navStep === 1 && (
               <>
                 <div className="sim-simple-panel-head">
-                  <h3 className="sim-simple-title">Kệ trong {selectedZone?.zone_name}</h3>
-                  <button type="button" className="btn btn-sm btn-primary" onClick={openAddRack}>+ Thêm kệ</button>
+                  <h3 className="sim-simple-title">
+                    {t('warehouseSimulation.racksIn', { zone: selectedZone?.zone_name })}
+                  </h3>
+                  <button type="button" className="btn btn-sm btn-primary" onClick={openAddRack}>{t('warehouseSimulation.addRack')}</button>
                 </div>
                 <div className="sim2-block-grid">
                   {zoneRacks.map((rack) => (
@@ -971,11 +991,16 @@ export default function WarehouseSimulation() {
                       onClick={() => openRack(rack)}
                     >
                       <strong>{rack.display_label || formatRackLabel(rack, bins)}</strong>
-                      <span>{rack.occupied_slots ?? 0}/{rack.total_slots ?? 0} ô có hàng</span>
+                      <span>
+                        {t('warehouseSimulation.rackCounts', {
+                          occupied: rack.occupied_slots ?? 0,
+                          total: rack.total_slots ?? 0,
+                        })}
+                      </span>
                     </button>
                   ))}
                   {!zoneRacks.length && (
-                    <div className="sim2-empty-hint">Khu này chưa có kệ / bin.</div>
+                    <div className="sim2-empty-hint">{t('warehouseSimulation.noRacks')}</div>
                   )}
                 </div>
               </>
@@ -985,9 +1010,11 @@ export default function WarehouseSimulation() {
               <>
                 <div className="sim-simple-panel-head">
                   <h3 className="sim-simple-title">
-                    {formatRackLabel(selectedRack, bins)} — chọn tầng
+                    {t('warehouseSimulation.pickLevel', {
+                      rack: formatRackLabel(selectedRack, bins),
+                    })}
                   </h3>
-                  <button type="button" className="btn btn-sm btn-primary" onClick={openAddLevel}>+ Thêm tầng</button>
+                  <button type="button" className="btn btn-sm btn-primary" onClick={openAddLevel}>{t('warehouseSimulation.addLevel')}</button>
                 </div>
                 <div className="sim-simple-level-grid">
                   {rackLevels.map((lvl) => (
@@ -997,12 +1024,17 @@ export default function WarehouseSimulation() {
                       className="sim-simple-level-card"
                       onClick={() => openLevel(lvl.level)}
                     >
-                      <strong>Tầng {lvl.level}</strong>
-                      <span>{lvl.occupied}/{lvl.total} ô có hàng</span>
+                      <strong>{t('warehouseSimulation.levelN', { level: lvl.level })}</strong>
+                      <span>
+                        {t('warehouseSimulation.rackCounts', {
+                          occupied: lvl.occupied,
+                          total: lvl.total,
+                        })}
+                      </span>
                     </button>
                   ))}
                   {!rackLevels.length && (
-                    <div className="sim2-empty-hint">Kệ này chưa có ô bin.</div>
+                    <div className="sim2-empty-hint">{t('warehouseSimulation.noBins')}</div>
                   )}
                 </div>
               </>
@@ -1012,12 +1044,15 @@ export default function WarehouseSimulation() {
               <>
                 <div className="sim-simple-panel-head">
                   <h3 className="sim-simple-title">
-                    Tầng {selectedLevel} — {formatRackLabel(selectedRack, bins)}
+                    {t('warehouseSimulation.levelOfRack', {
+                      level: selectedLevel,
+                      rack: formatRackLabel(selectedRack, bins),
+                    })}
                   </h3>
                   <div className="sim-simple-panel-actions">
-                    <button type="button" className="btn btn-sm" onClick={openAddSlot}>+ Thêm ô</button>
+                    <button type="button" className="btn btn-sm" onClick={openAddSlot}>{t('warehouseSimulation.addSlot')}</button>
                     {selected && (
-                      <button type="button" className="btn btn-sm btn-primary" onClick={openAddPallet}>+ Tạo pallet</button>
+                      <button type="button" className="btn btn-sm btn-primary" onClick={openAddPallet}>{t('warehouseSimulation.addPalletPlus')}</button>
                     )}
                   </div>
                 </div>
@@ -1043,7 +1078,9 @@ export default function WarehouseSimulation() {
                           <em key={`${c.item_id}-${c.lot_number || 'x'}`}>{c.sku || c.item_name}</em>
                         ))}
                         {!stock.pallets.length && !stock.unpalletized.length && stock.emptyPallets.slice(0, 1).map((p) => (
-                          <em key={p.pallet_id}>{p.pallet_code} (trống)</em>
+                          <em key={p.pallet_id}>
+                          {t('warehouseSimulation.palletEmptyMark', { code: p.pallet_code })}
+                        </em>
                         ))}
                       </button>
                     );
@@ -1057,11 +1094,13 @@ export default function WarehouseSimulation() {
                     || stock.unpalletized.length;
                   return (
                   <div className="sim2-detail-card" style={{ marginTop: 16 }}>
-                    <div style={{ fontWeight: 800, marginBottom: 8 }}>Ô {selected.bin_code}</div>
-                    <div className="sim2-detail-row"><span>Tồn</span><strong>{selected.total_qty}</strong></div>
+                    <div style={{ fontWeight: 800, marginBottom: 8 }}>
+                      {t('warehouseSimulation.binN', { code: selected.bin_code })}
+                    </div>
+                    <div className="sim2-detail-row"><span>{t('common.onHand')}</span><strong>{selected.total_qty}</strong></div>
                     {stock.pallets.length > 0 && (
                       <div className="sim2-pallet-list">
-                        <div className="sim2-pallet-list-title">Pallet có hàng</div>
+                        <div className="sim2-pallet-list-title">{t('warehouseSimulation.palletsWithStock')}</div>
                         {stock.pallets.map((pallet) => (
                           <button
                             key={pallet.pallet_id}
@@ -1071,15 +1110,22 @@ export default function WarehouseSimulation() {
                             style={{ textAlign: 'left' }}
                           >
                             <strong>{pallet.pallet_code || pallet.pallet_id}</strong>
-                            <span>{pallet.sku || '-'} · SL {pallet.quantity_on_hand ?? 0}</span>
-                            {pallet.lot_code && <span>Lot: {pallet.lot_code}</span>}
+                            <span>
+                              {t('warehouseSimulation.skuQty', {
+                                sku: pallet.sku || '-',
+                                qty: pallet.quantity_on_hand ?? 0,
+                              })}
+                            </span>
+                            {pallet.lot_code && (
+                              <span>{t('warehouseSimulation.lotN', { lot: pallet.lot_code })}</span>
+                            )}
                           </button>
                         ))}
                       </div>
                     )}
                     {stock.emptyPallets.length > 0 && (
                       <div className="sim2-pallet-list">
-                        <div className="sim2-pallet-list-title">Pallet trống (chưa có hàng)</div>
+                        <div className="sim2-pallet-list-title">{t('warehouseSimulation.emptyPallets')}</div>
                         {stock.emptyPallets.map((pallet) => (
                           <div key={pallet.pallet_id} className="sim-slot-pallet-item" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                             <button
@@ -1089,14 +1135,14 @@ export default function WarehouseSimulation() {
                               style={{ flex: '1 1 160px', textAlign: 'left' }}
                             >
                               <strong>{pallet.pallet_code || pallet.pallet_id}</strong>
-                              <span>Trống — sẵn sàng nhập hàng</span>
+                              <span>{t('warehouseSimulation.emptyReady')}</span>
                             </button>
                             <button
                               type="button"
                               className="btn btn-sm btn-primary"
                               onClick={() => openBinSlot(selected.bin_id, pallet.pallet_id)}
                             >
-                              Nhập hàng
+                              {t('warehouseSimulation.moveIn')}
                             </button>
                           </div>
                         ))}
@@ -1104,26 +1150,30 @@ export default function WarehouseSimulation() {
                     )}
                     {stock.unpalletized.length > 0 && (
                       <div className="sim2-pallet-list">
-                        <div className="sim2-pallet-list-title">Tồn chưa gắn pallet LPN</div>
+                        <div className="sim2-pallet-list-title">{t('warehouseSimulation.unpalletized')}</div>
                         {stock.unpalletized.map((row) => (
                           <div key={`${row.item_id}-${row.lot_number || 'x'}`} className="sim-slot-pallet-item" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
                             <div style={{ flex: '1 1 160px' }}>
                               <strong>{row.sku || row.item_name || row.item_id}</strong>
                               {row.item_name && row.sku && <span>{row.item_name}</span>}
                               <span>
-                                SL {row.quantity_on_hand ?? 0}
-                                {row.lot_number ? ` · Lot ${row.lot_number}` : ''}
+                                {t('warehouseSimulation.qtyN', {
+                                  qty: row.quantity_on_hand ?? 0,
+                                })}
+                                {row.lot_number
+                                  ? ` · ${t('warehouseSimulation.lotN', { lot: row.lot_number })}`
+                                  : ''}
                               </span>
                             </div>
                             <button type="button" className="btn btn-sm btn-primary" onClick={() => openAttachPallet(row)}>
-                              Gắn pallet
+                              {t('warehouseSimulation.attachPallet')}
                             </button>
                           </div>
                         ))}
                       </div>
                     )}
                     {!hasAnything && (
-                      <div className="sim2-empty-hint">Ô trống — chưa có hàng.</div>
+                      <div className="sim2-empty-hint">{t('warehouseSimulation.binEmpty')}</div>
                     )}
                     <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
                       <button
@@ -1132,14 +1182,20 @@ export default function WarehouseSimulation() {
                         onClick={() => openBinSlot(selected.bin_id, selectedPallet, moveLot)}
                       >
                         {selectedPalletData
-                          ? `Nhập / xuất · ${selectedPalletData.pallet_code || 'pallet'}`
-                          : 'Nhập / xuất hàng (ô chung)'}
+                          ? t('warehouseSimulation.moveForPallet', {
+                            code: selectedPalletData.pallet_code || 'pallet',
+                          })
+                          : t('warehouseSimulation.moveShared')}
                       </button>
-                      <button type="button" className="btn btn-sm" onClick={openAddPallet}>Tạo pallet</button>
+                      <button type="button" className="btn btn-sm" onClick={openAddPallet}>{t('warehouseSimulation.createPallet')}</button>
                       {selectedPalletData && Number(selectedPalletData.quantity_on_hand || 0) > 0 && (
                         <>
-                          <button type="button" className="btn btn-sm" onClick={() => printSlip('inbound', selectedPalletData, selected)}>In phiếu nhập</button>
-                          <button type="button" className="btn btn-sm" onClick={() => printSlip('outbound', selectedPalletData, selected)}>In phiếu xuất</button>
+                          <button type="button" className="btn btn-sm" onClick={() => printSlip('inbound', selectedPalletData, selected)}>
+                            {t('warehouseSimulation.printInbound')}
+                          </button>
+                          <button type="button" className="btn btn-sm" onClick={() => printSlip('outbound', selectedPalletData, selected)}>
+                            {t('warehouseSimulation.printOutbound')}
+                          </button>
                         </>
                       )}
                     </div>
@@ -1155,18 +1211,20 @@ export default function WarehouseSimulation() {
       {slotModalOpen && selected && (
         <Modal
           title={selectedPalletData
-            ? `Nhập / xuất · ${selectedPalletData.pallet_code || 'pallet'}`
-            : `Ô ${selected.bin_code}`}
+            ? t('warehouseSimulation.moveForPallet', {
+              code: selectedPalletData.pallet_code || t('warehouseSimulation.pallet'),
+            })
+            : t('warehouseSimulation.binN', { code: selected.bin_code })}
           onClose={() => setSlotModalOpen(false)}
           size="wide"
           footer={(
             <>
-              <button type="button" className="btn" onClick={() => setSlotModalOpen(false)}>Đóng</button>
+              <button type="button" className="btn" onClick={() => setSlotModalOpen(false)}>{t('common.close')}</button>
               <button type="button" className="btn btn-primary" disabled={moveBusy} onClick={() => submitMove('ADD')}>
-                {moveBusy ? '...' : 'Nhập hàng'}
+                {moveBusy ? '…' : t('warehouseSimulation.moveIn')}
               </button>
               <button type="button" className="btn" disabled={moveBusy} onClick={() => submitMove('REMOVE')}>
-                {moveBusy ? '...' : 'Xuất hàng'}
+                {moveBusy ? '…' : t('warehouseSimulation.moveOut')}
               </button>
             </>
           )}
@@ -1175,8 +1233,13 @@ export default function WarehouseSimulation() {
             {selectedPalletData && (
               <p className="sim2-empty-hint" style={{ marginTop: 0 }}>
                 {Number(selectedPalletData.quantity_on_hand || 0) > 0
-                  ? `Pallet ${selectedPalletData.pallet_code} · SL ${selectedPalletData.quantity_on_hand}`
-                  : `Pallet ${selectedPalletData.pallet_code} trống — nhập hàng sẽ gắn vào LPN này.`}
+                  ? t('warehouseSimulation.palletQty', {
+                    code: selectedPalletData.pallet_code,
+                    qty: selectedPalletData.quantity_on_hand,
+                  })
+                  : t('warehouseSimulation.palletEmptyHint', {
+                    code: selectedPalletData.pallet_code,
+                  })}
               </p>
             )}
             {!selectedPallet && (
@@ -1185,14 +1248,14 @@ export default function WarehouseSimulation() {
               </p>
             )}
             <div className="sim-slot-section">
-              <h4>Scan / chọn SKU</h4>
+              <h4>{t('warehouseSimulation.scanSku')}</h4>
               <div className="sim-slot-form-row">
                 <SkuBarcodeAutocomplete
                   useLookupSearch
                   showNoMatch
                   inputRef={skuInputRef}
                   listId="sim-slot-sku-options"
-                  placeholder="Gõ hoặc scan SKU / UPC rồi Enter"
+                  placeholder={t('warehouseSimulation.scanSkuPlaceholder')}
                   value={skuQuery}
                   onChange={(v) => {
                     setSkuQuery(v);
@@ -1211,37 +1274,41 @@ export default function WarehouseSimulation() {
 
       {attachOpen && selected && attachRow && (
         <Modal
-          title={`Gắn pallet · ${attachRow.sku || attachRow.item_name}`}
+          title={t('warehouseSimulation.attachTitle', {
+            item: attachRow.sku || attachRow.item_name,
+          })}
           onClose={() => { setAttachOpen(false); setAttachRow(null); setAttachError(''); }}
           footer={(
             <>
-              <button type="button" className="btn" onClick={() => { setAttachOpen(false); setAttachRow(null); }}>Hủy</button>
+              <button type="button" className="btn" onClick={() => { setAttachOpen(false); setAttachRow(null); }}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={attachBusy} onClick={submitAttachPallet}>
-                {attachBusy ? '...' : 'Gắn pallet'}
+                {attachBusy ? '…' : t('warehouseSimulation.attachPallet')}
               </button>
             </>
           )}
         >
           <p className="sim2-empty-hint" style={{ marginTop: 0 }}>
-            Chuyển tồn chưa LPN sang pallet có sẵn trong ô hoặc tạo mã mới.
+            {t('warehouseSimulation.attachHint')}
           </p>
           <div className="form-group">
-            <label>Pallet</label>
+            <label>{t('warehouseSimulation.pallet')}</label>
             <select
               className="form-select"
               value={attachForm.pallet_id || 'new'}
               onChange={(e) => setAttachForm({ ...attachForm, pallet_id: e.target.value })}
             >
-              <option value="new">Tạo pallet mới</option>
+              <option value="new">{t('warehouseSimulation.newPallet')}</option>
               {binStockView(selected).emptyPallets.map((p) => (
                 <option key={p.pallet_id} value={String(p.pallet_id)}>
-                  {p.pallet_code || p.pallet_id} (trống)
+                  {t('warehouseSimulation.palletEmptyMark', {
+                    code: p.pallet_code || p.pallet_id,
+                  })}
                 </option>
               ))}
             </select>
           </div>
           <div className="form-group">
-            <label>Số lượng gắn (để trống = hết)</label>
+            <label>{t('warehouseSimulation.attachQty')}</label>
             <input
               className="form-input"
               type="number"
@@ -1253,7 +1320,7 @@ export default function WarehouseSimulation() {
           </div>
           {attachRow.lot_number && (
             <div className="form-group">
-              <label>Lot</label>
+              <label>{t('warehouseSimulation.lot')}</label>
               <input className="form-input" value={attachRow.lot_number} readOnly />
             </div>
           )}
@@ -1263,27 +1330,27 @@ export default function WarehouseSimulation() {
 
       {addModal === 'zone' && (
         <Modal
-          title="Thêm khu"
+          title={t('warehouseSimulation.addZoneTitle')}
           onClose={closeAddModal}
           footer={(
             <>
-              <button type="button" className="btn" onClick={closeAddModal}>Hủy</button>
+              <button type="button" className="btn" onClick={closeAddModal}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={addBusy} onClick={submitAddZone}>
-                {addBusy ? '...' : 'Tạo khu'}
+                {addBusy ? '…' : t('warehouseSimulation.createZone')}
               </button>
             </>
           )}
         >
           <div className="form-group">
-            <label>Mã khu</label>
+            <label>{t('warehouseSimulation.zoneCode')}</label>
             <input className="form-input" value={addForm.zone_code || ''} onChange={(e) => setAddForm({ ...addForm, zone_code: e.target.value })} placeholder="VD: STG-A" />
           </div>
           <div className="form-group">
-            <label>Tên khu</label>
-            <input className="form-input" value={addForm.zone_name || ''} onChange={(e) => setAddForm({ ...addForm, zone_name: e.target.value })} placeholder="Kho lưu trữ A" />
+            <label>{t('warehouseSimulation.zoneName')}</label>
+            <input className="form-input" value={addForm.zone_name || ''} onChange={(e) => setAddForm({ ...addForm, zone_name: e.target.value })} placeholder={t('warehouseSimulation.zoneNameExample')} />
           </div>
           <div className="form-group">
-            <label>Loại khu</label>
+            <label>{t('warehouseSimulation.zoneType')}</label>
             <select className="form-select" value={addForm.zone_type || 'STORAGE'} onChange={(e) => setAddForm({ ...addForm, zone_type: e.target.value })}>
               {ZONE_TYPES.map((zt) => <option key={zt} value={zt}>{zt}</option>)}
             </select>
@@ -1294,46 +1361,51 @@ export default function WarehouseSimulation() {
 
       {addModal === 'rack' && (
         <Modal
-          title={`Thêm kệ — ${selectedZone?.zone_name || ''}`}
+          title={t('warehouseSimulation.addRackTitle', {
+            zone: selectedZone?.zone_name || '',
+          })}
           onClose={closeAddModal}
           footer={(
             <>
-              <button type="button" className="btn" onClick={closeAddModal}>Hủy</button>
+              <button type="button" className="btn" onClick={closeAddModal}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={addBusy} onClick={submitAddRack}>
-                {addBusy ? '...' : 'Tạo kệ'}
+                {addBusy ? '…' : t('warehouseSimulation.createRack')}
               </button>
             </>
           )}
         >
           <p className="sim2-empty-hint" style={{ marginTop: 0 }}>
-            Tạo kệ bằng cách sinh các ô bin. Lối đi (aisle) có thể để trống với khu nhận hàng.
+            {t('warehouseSimulation.addRackHint')}
           </p>
           <div className="form-row">
             <div className="form-group">
-              <label>Lối đi (aisle)</label>
-              <input className="form-input" value={addForm.aisle || ''} onChange={(e) => setAddForm({ ...addForm, aisle: e.target.value })} placeholder="A (tùy chọn)" />
+              <label>{t('warehouseSimulation.aisle')}</label>
+              <input className="form-input" value={addForm.aisle || ''} onChange={(e) => setAddForm({ ...addForm, aisle: e.target.value })} placeholder={t('warehouseSimulation.aisleExample')} />
             </div>
             <div className="form-group">
-              <label>Số kệ (bay) *</label>
+              <label>{t('warehouseSimulation.bayCount')}</label>
               <input className="form-input" type="number" min="1" value={addForm.bay || ''} onChange={(e) => setAddForm({ ...addForm, bay: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Số tầng</label>
+              <label>{t('warehouseSimulation.levelCount')}</label>
               <input className="form-input" type="number" min="1" value={addForm.levels || '4'} onChange={(e) => setAddForm({ ...addForm, levels: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Ô / tầng</label>
+              <label>{t('warehouseSimulation.slotsPerLevel')}</label>
               <input className="form-input" type="number" min="1" value={addForm.positions || '1'} onChange={(e) => setAddForm({ ...addForm, positions: e.target.value })} />
             </div>
           </div>
           <div className="form-group">
-            <label>Loại ô</label>
+            <label>{t('warehouseSimulation.binType')}</label>
             <select className="form-select" value={addForm.bin_type || 'Pickable'} onChange={(e) => setAddForm({ ...addForm, bin_type: e.target.value })}>
-              <option value="Pickable">Pickable</option>
-              <option value="Staging">Staging</option>
-              <option value="PickableStaging">PickableStaging</option>
+              {/* The value is the stored bin_type; only the label moves. */}
+              <option value="Pickable">{t('warehouseSimulation.binTypePickable')}</option>
+              <option value="Staging">{t('warehouseSimulation.binTypeStaging')}</option>
+              <option value="PickableStaging">
+                {t('warehouseSimulation.binTypePickableStaging')}
+              </option>
             </select>
           </div>
           {addError && <div className="form-error">{addError}</div>}
@@ -1342,24 +1414,26 @@ export default function WarehouseSimulation() {
 
       {addModal === 'level' && (
         <Modal
-          title={`Thêm tầng — ${formatRackLabel(selectedRack, bins)}`}
+          title={t('warehouseSimulation.addLevelTitle', {
+            rack: formatRackLabel(selectedRack, bins),
+          })}
           onClose={closeAddModal}
           footer={(
             <>
-              <button type="button" className="btn" onClick={closeAddModal}>Hủy</button>
+              <button type="button" className="btn" onClick={closeAddModal}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={addBusy} onClick={submitAddLevel}>
-                {addBusy ? '...' : 'Tạo tầng'}
+                {addBusy ? '…' : t('warehouseSimulation.createLevel')}
               </button>
             </>
           )}
         >
           <div className="form-row">
             <div className="form-group">
-              <label>Số tầng *</label>
+              <label>{t('warehouseSimulation.levelNumber')}</label>
               <input className="form-input" type="number" min="1" value={addForm.level || ''} onChange={(e) => setAddForm({ ...addForm, level: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Ô trên tầng</label>
+              <label>{t('warehouseSimulation.slotsOnLevel')}</label>
               <input className="form-input" type="number" min="1" value={addForm.positions || '1'} onChange={(e) => setAddForm({ ...addForm, positions: e.target.value })} />
             </div>
           </div>
@@ -1369,24 +1443,26 @@ export default function WarehouseSimulation() {
 
       {addModal === 'slot' && (
         <Modal
-          title={`Thêm ô — tầng ${addForm.level || selectedLevel}`}
+          title={t('warehouseSimulation.addSlotTitle', {
+            level: addForm.level || selectedLevel,
+          })}
           onClose={closeAddModal}
           footer={(
             <>
-              <button type="button" className="btn" onClick={closeAddModal}>Hủy</button>
+              <button type="button" className="btn" onClick={closeAddModal}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={addBusy} onClick={submitAddSlot}>
-                {addBusy ? '...' : 'Tạo ô'}
+                {addBusy ? '…' : t('warehouseSimulation.createSlot')}
               </button>
             </>
           )}
         >
           <div className="form-row">
             <div className="form-group">
-              <label>Tầng</label>
+              <label>{t('warehouseSimulation.level')}</label>
               <input className="form-input" type="number" min="1" value={addForm.level || ''} onChange={(e) => setAddForm({ ...addForm, level: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Vị trí (P)</label>
+              <label>{t('warehouseSimulation.position')}</label>
               <input className="form-input" type="number" min="1" value={addForm.position || ''} onChange={(e) => setAddForm({ ...addForm, position: e.target.value })} />
             </div>
           </div>
@@ -1396,43 +1472,43 @@ export default function WarehouseSimulation() {
 
       {addModal === 'pallet' && selected && (
         <Modal
-          title={`Tạo pallet — ${selected.bin_code}`}
+          title={t('warehouseSimulation.addPalletTitle', { bin: selected.bin_code })}
           onClose={closeAddModal}
           footer={(
             <>
-              <button type="button" className="btn" onClick={closeAddModal}>Hủy</button>
+              <button type="button" className="btn" onClick={closeAddModal}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={addBusy} onClick={submitAddPallet}>
-                {addBusy ? '...' : 'Tạo pallet'}
+                {addBusy ? '…' : t('warehouseSimulation.createPallet')}
               </button>
             </>
           )}
         >
           <div className="form-group">
-            <label>Mã pallet</label>
+            <label>{t('warehouseSimulation.palletCode')}</label>
             <input className="form-input" value={addForm.pallet_code || ''} onChange={(e) => setAddForm({ ...addForm, pallet_code: e.target.value, pallet_barcode: e.target.value })} />
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Item ID (nếu gán SKU ngay)</label>
+              <label>{t('warehouseSimulation.itemId')}</label>
               <input className="form-input" value={addForm.item_id || ''} onChange={(e) => setAddForm({ ...addForm, item_id: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Số lượng</label>
+              <label>{t('warehouseSimulation.quantity')}</label>
               <input className="form-input" type="number" min="0" value={addForm.quantity ?? '0'} onChange={(e) => setAddForm({ ...addForm, quantity: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Lot</label>
+              <label>{t('warehouseSimulation.lot')}</label>
               <input className="form-input" value={addForm.lot_code || ''} onChange={(e) => setAddForm({ ...addForm, lot_code: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Hạn dùng</label>
+              <label>{t('warehouseSimulation.expiry')}</label>
               <input className="form-input" type="date" value={addForm.expiry_date || ''} onChange={(e) => setAddForm({ ...addForm, expiry_date: e.target.value })} />
             </div>
           </div>
           <p className="sim2-empty-hint" style={{ marginBottom: 0 }}>
-            Để trống SKU/số lượng nếu chỉ cần tạo nhãn QR trước, rồi nhập hàng sau.
+            {t('warehouseSimulation.addPalletHint')}
           </p>
           {addError && <div className="form-error">{addError}</div>}
         </Modal>

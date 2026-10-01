@@ -243,6 +243,11 @@ export function detectLiterals(source) {
 
     for (const m of own.matchAll(/\{[^{}]*\}/g)) {
       let expr = m[0];
+      // `value={form.x || 'new'}` picks a stored value, never a label.
+      // The attribute name sits outside the braces, so it has to be
+      // read from what precedes the match.
+      if (/\b(?:value|key|id|htmlFor|list|type|role)\s*=\s*$/
+        .test(own.slice(0, m.index))) continue;
       // An arrow function in a container is an event handler. Nothing
       // in it is rendered, and its strings are state values --
       // `onClick={() => setTab('productivity')}`. A message setter
@@ -264,6 +269,7 @@ export function detectLiterals(source) {
       // `function Editor({ listIdPrefix = 'order' })`. Object literals
       // in JSX assign with `:`, never `=`, so this cannot swallow copy.
       expr = expr.replace(/\b\w+\s*=\s*'[^']*'/g, '');
+
       for (const s of expr.matchAll(/'([^']{2,})'/g)) add(s[1], 'jsx-expr');
     }
 
@@ -288,7 +294,12 @@ export function detectLiterals(source) {
 
     // 4. Template literals that build a sentence around a value. No
     //    dictionary can ever match these, so they are always work.
-    if (!NOT_COPY.test(scrubbed)) {
+    // A className is assembled from template literals that read like
+    //    words -- `sim2-slot-chip status-${status}` -- and the shape
+    //    test cannot reliably tell those from a lowercase sentence.
+    //    The attribute itself can: a class template always sits on a
+    //    line that says `className=`.
+    if (!NOT_COPY.test(scrubbed) && !/\bclassName\s*=/.test(scrubbed)) {
       for (const m of scrubbed.matchAll(/`([^`]*\$\{[^`]*)`/g)) {
         const text = m[1].replace(/\$\{[^}]*\}/g, '{}');
         add(text, 'template');

@@ -114,6 +114,9 @@ describe('message tables', () => {
     // strings that genuinely do not change.
     const SAME_ON_PURPOSE = new Set([
       'lang.en', 'lang.vi', 'settings.section.pos',
+      // Vietnamese warehouses say "pallet"; there is no other word
+      // for it on the floor.
+      'warehouseSimulation.pallet',
     ]);
     const untranslated = Object.keys(en)
       .filter((k) => k in vi && !SAME_ON_PURPOSE.has(k))
