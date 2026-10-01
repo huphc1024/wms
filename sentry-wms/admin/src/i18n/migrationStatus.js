@@ -46,7 +46,6 @@ export const UNCONVERTED = [
   { file: 'pages/Receiving.jsx', routes: ['/receiving'] },
   { file: 'pages/Refunds.jsx', routes: ['/returns/refunds'] },
   { file: 'pages/Returns.jsx', routes: ['/returns'] },
-  { file: 'pages/SalesOrders.jsx', routes: ['/sales-orders'] },
   { file: 'pages/Settings.jsx', routes: ['/settings'] },
   { file: 'pages/Tokens.jsx', routes: ['/api-tokens'] },
   { file: 'pages/TransferOrders.jsx', routes: ['/transfer-orders'] },
