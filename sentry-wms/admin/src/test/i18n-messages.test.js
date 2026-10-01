@@ -117,6 +117,8 @@ describe('message tables', () => {
       // Vietnamese warehouses say "pallet"; there is no other word
       // for it on the floor.
       'warehouseSimulation.pallet',
+      // Borrowed into Vietnamese unchanged, like "pallet".
+      'customers.email',
     ]);
     // A value made only of dotted slugs is a code sample shown as a
     // placeholder -- `events.poll, snapshot.inventory`. It is the same

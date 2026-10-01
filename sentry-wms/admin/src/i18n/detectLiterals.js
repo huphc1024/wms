@@ -304,6 +304,23 @@ export function detectLiterals(source) {
       for (const m of scrubbed.matchAll(re)) add(m[1], 'message');
     }
 
+    // 3a. A ternary assigned to a variable. `const priorLabel =
+    //     isToday ? 'yesterday' : 'prior day'` is copy that reaches the
+    //     screen through a prop, and no rule above looks outside JSX
+    //     braces. Both branches must be strings, which is what tells a
+    //     label apart from `x === 'a' ? fn() : 0`.
+    for (const m of own2.matchAll(
+      /[=(,]\s*[\w.?[\]()\s!=<>&|'"-]*\?\s*'([^']{2,})'\s*:\s*'([^']{2,})'/g,
+    )) {
+      // One branch has to read like a phrase. A pair of single words
+      // is almost always an enum on its way to the API --
+      // `next === 'paused' ? ... : 'active'` -- and reporting those
+      // would train everyone to ignore this rule.
+      if (!/\s/.test(m[1]) && !/\s/.test(m[2])) continue;
+      add(m[1], 'ternary');
+      add(m[2], 'ternary');
+    }
+
     // 4. Template literals that build a sentence around a value. No
     //    dictionary can ever match these, so they are always work.
     // A className is assembled from template literals that read like

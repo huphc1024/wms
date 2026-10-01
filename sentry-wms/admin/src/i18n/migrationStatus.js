@@ -21,7 +21,6 @@ export const UNCONVERTED = [
   { file: 'pages/Channels.jsx', routes: ['/channels'] },
   { file: 'pages/ConsumerGroups.jsx', routes: ['/consumer-groups'] },
   { file: 'pages/CustomerUsers.jsx', routes: ['/customer-users'] },
-  { file: 'pages/Customers.jsx', routes: ['/customers'] },
   { file: 'pages/CycleCountApproval.jsx', routes: ['/count-approvals'] },
   { file: 'pages/CycleCounts.jsx', routes: ['/cycle-counts'] },
   { file: 'pages/Data.jsx', routes: ['/data'] },
