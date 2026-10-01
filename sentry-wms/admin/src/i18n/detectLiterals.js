@@ -71,6 +71,10 @@ function looksLikeCopy(s) {
   // `) : expandedSlug ? (` sits between a </div> and a <div> and
   // reads as text to a line-based scan. No sentence starts this way.
   if (/^[\s,;:.|/\\)}\]-]+/.test(t)) return false;
+  // Markup, not prose. A page that builds a print window writes
+  // `<html><head><title>` into a template; copy that needs emphasis
+  // goes through RichText and never carries its own tags.
+  if (/<\/?[a-z][a-z0-9]*\s*\/?>/i.test(t)) return false;
   // Identifiers and paths: snake_case, kebab-case, dotted, URLs.
   if (/^[a-z0-9]+([._-][a-z0-9]+)+$/i.test(t)) return false;
   if (/^(https?:|\/|\.{1,2}\/)/.test(t)) return false;

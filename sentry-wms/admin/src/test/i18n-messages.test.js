@@ -123,6 +123,7 @@ describe('message tables', () => {
       'channels.nameExample',
       'consumerGroups.connectorIdExample',
       'consumerGroups.displayNameExample',
+      'notifications.channelTeams',
     ]);
     // A value made only of dotted slugs is a code sample shown as a
     // placeholder -- `events.poll, snapshot.inventory`. It is the same

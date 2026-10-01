@@ -26,8 +26,6 @@ export const UNCONVERTED = [
   { file: 'pages/InboundActivity.jsx', routes: ['/inbound'] },
   { file: 'pages/Integrations.jsx', routes: ['/integrations'] },
   { file: 'pages/InterWarehouseTransfers.jsx', routes: ['/inter-warehouse-transfers'] },
-  { file: 'pages/Invoices.jsx', routes: ['/invoices'] },
-  { file: 'pages/Notifications.jsx', routes: ['/notifications'] },
   { file: 'pages/Pallets.jsx', routes: ['/pallets'] },
   { file: 'pages/PickingBatches.jsx', routes: ['/picking-batches'] },
   { file: 'pages/PickingTickets.jsx', routes: ['/picking-tickets'] },

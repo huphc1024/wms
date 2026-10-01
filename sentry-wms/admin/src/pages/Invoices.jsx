@@ -4,6 +4,7 @@ import PageHeader from '../components/PageHeader.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Modal from '../components/Modal.jsx';
 import { useWarehouse } from '../warehouse.jsx';
+import { useLocale } from '../i18n/locale.jsx';
 
 function money(value, currency = 'VND') {
   return `${Number(value || 0).toLocaleString('vi-VN')} ${currency}`;
@@ -35,6 +36,7 @@ export function periodForBillingCycle(billingCycle, asOf = new Date()) {
 }
 
 export default function Invoices() {
+  const { t } = useLocale();
   const { warehouseId } = useWarehouse();
   const [invoices, setInvoices] = useState([]);
   const [customers, setCustomers] = useState([]);
@@ -80,7 +82,7 @@ export default function Invoices() {
 
   async function create() {
     if (!form?.customer_id || !form?.period_start || !form?.period_end) {
-      setError('Khách hàng và kỳ tính phí là bắt buộc');
+      setError(t('invoices.customerAndPeriodRequired'));
       return;
     }
     setBusy(true);
@@ -114,12 +116,15 @@ export default function Invoices() {
     setBusy(false);
     if (!res?.ok) {
       const data = await res?.json().catch(() => ({}));
-      setError(data?.error || 'Không lập được hóa đơn theo chu kỳ');
+      setError(data?.error || t('invoices.cycleRunFailed'));
       return;
     }
     const data = await res.json();
     setNotice(
-      `Đã tạo ${data.created_count || 0} hóa đơn; bỏ qua ${data.skipped_count || 0} (đã có kỳ này).`,
+      t('invoices.cycleRunResult', {
+        created: data.created_count || 0,
+        skipped: data.skipped_count || 0,
+      }),
     );
     await load();
   }
@@ -160,7 +165,7 @@ export default function Invoices() {
     const res = await api.get(`/admin/billing/invoices/${preview.invoice.invoice_id}/pdf`);
     setBusy(false);
     if (!res?.ok) {
-      setError('Không tạo được file PDF hóa đơn');
+      setError(t('invoices.pdfFailed'));
       return;
     }
     const blob = await res.blob();
@@ -175,15 +180,15 @@ export default function Invoices() {
   }
 
   const columns = [
-    { key: 'invoice_number', label: 'Số hóa đơn', render: (row) => row.invoice_number || `#${row.invoice_id}` },
-    { key: 'customer_name', label: 'Khách hàng' },
-    { key: 'contract_number', label: 'Hợp đồng', render: (row) => row.contract_number || '—' },
-    { key: 'period_start', label: 'Kỳ tính phí', render: (row) => `${row.period_start} → ${row.period_end}` },
-    { key: 'due_date', label: 'Hạn thanh toán' },
-    { key: 'total_amount', label: 'Tổng tiền', render: (row) => money(row.total_amount, row.currency) },
+    { key: 'invoice_number', labelKey: 'invoices.number', render: (row) => row.invoice_number || `#${row.invoice_id}` },
+    { key: 'customer_name', labelKey: 'common.customer' },
+    { key: 'contract_number', labelKey: 'customers.contracts', render: (row) => row.contract_number || '—' },
+    { key: 'period_start', labelKey: 'invoices.period', render: (row) => `${row.period_start} → ${row.period_end}` },
+    { key: 'due_date', labelKey: 'invoices.dueDate' },
+    { key: 'total_amount', labelKey: 'invoices.total', render: (row) => money(row.total_amount, row.currency) },
     {
       key: 'status',
-      label: 'Trạng thái',
+      labelKey: 'common.status',
       render: (row) => (
         <span className={`status-tag status-${String(row.status).toLowerCase()}`}>{row.status}</span>
       ),
@@ -193,7 +198,7 @@ export default function Invoices() {
       label: '',
       render: (row) => (
         <button type="button" className="btn btn-sm" onClick={() => previewInvoice(row)}>
-          Xem / In
+          {t('invoices.viewPrint')}
         </button>
       ),
     },
@@ -201,14 +206,14 @@ export default function Invoices() {
 
   return (
     <div>
-      <PageHeader title="Hóa đơn dịch vụ">
+      <PageHeader title={t('nav.invoices')}>
         <button
           type="button"
           className="btn"
           disabled={busy}
           onClick={generateByCycle}
         >
-          Lập theo chu kỳ hợp đồng
+          {t('invoices.runCycle')}
         </button>
         <button
           type="button"
@@ -218,7 +223,7 @@ export default function Invoices() {
             setForm({ include_unbilled_events: true });
           }}
         >
-          Lập hóa đơn
+          {t('invoices.newInvoice')}
         </button>
       </PageHeader>
 
@@ -231,20 +236,20 @@ export default function Invoices() {
 
       {form && (
         <Modal
-          title="Lập hóa đơn từ chi phí phát sinh"
+          title={t('invoices.newInvoiceTitle')}
           onClose={() => setForm(null)}
           footer={(
             <>
-              <button type="button" className="btn" onClick={() => setForm(null)}>Hủy</button>
+              <button type="button" className="btn" onClick={() => setForm(null)}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={create}>
-                Tạo hóa đơn
+                {t('invoices.create')}
               </button>
             </>
           )}
         >
           {error && <div className="alert alert-error">{error}</div>}
           <div className="form-group">
-            <label htmlFor="invoice-customer">Khách hàng *</label>
+            <label htmlFor="invoice-customer">{t('customers.customerRequired')}</label>
             <select
               id="invoice-customer"
               className="form-input"
@@ -255,7 +260,7 @@ export default function Invoices() {
                 contract_id: '',
               })}
             >
-              <option value="">Chọn khách hàng</option>
+              <option value="">{t('customers.pickCustomer')}</option>
               {customers.map((customer) => (
                 <option key={customer.customer_id} value={customer.customer_id}>
                   {customer.customer_code} · {customer.customer_name} · Chưa xuất{' '}
@@ -265,14 +270,14 @@ export default function Invoices() {
             </select>
           </div>
           <div className="form-group">
-            <label htmlFor="invoice-contract">Hợp đồng</label>
+            <label htmlFor="invoice-contract">{t('customers.contracts')}</label>
             <select
               id="invoice-contract"
               className="form-input"
               value={form.contract_id || ''}
               onChange={(e) => applyContractPeriod(e.target.value)}
             >
-              <option value="">Không gắn hợp đồng</option>
+              <option value="">{t('invoices.noContract')}</option>
               {customerContracts.map((contract) => (
                 <option key={contract.contract_id} value={contract.contract_id}>
                   {contract.contract_number} · {contract.contract_name}
@@ -283,7 +288,7 @@ export default function Invoices() {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="period-start">Từ ngày *</label>
+              <label htmlFor="period-start">{t('invoices.fromDate')}</label>
               <input
                 id="period-start"
                 className="form-input"
@@ -293,7 +298,7 @@ export default function Invoices() {
               />
             </div>
             <div className="form-group">
-              <label htmlFor="period-end">Đến ngày *</label>
+              <label htmlFor="period-end">{t('invoices.toDate')}</label>
               <input
                 id="period-end"
                 className="form-input"
@@ -307,7 +312,7 @@ export default function Invoices() {
             Chọn hợp đồng sẽ tự điền kỳ theo chu kỳ (tháng / tuần). Hệ thống gom phí chưa xuất trong kỳ.
           </div>
           <div className="form-group">
-            <label htmlFor="invoice-notes">Ghi chú</label>
+            <label htmlFor="invoice-notes">{t('common.notes')}</label>
             <textarea
               id="invoice-notes"
               className="form-input"
@@ -321,18 +326,19 @@ export default function Invoices() {
 
       {preview && (
         <Modal
-          title={preview.invoice.invoice_number || `Hóa đơn #${preview.invoice.invoice_id}`}
+          title={preview.invoice.invoice_number
+            || t('invoices.invoiceNumbered', { id: preview.invoice.invoice_id })}
           onClose={() => setPreview(null)}
           footer={(
             <>
-              <button type="button" className="btn" onClick={() => setPreview(null)}>Đóng</button>
+              <button type="button" className="btn" onClick={() => setPreview(null)}>{t('common.close')}</button>
               {preview.invoice.status === 'DRAFT' && (
                 <button
                   type="button"
                   className="btn"
                   onClick={() => setStatus(preview.invoice.invoice_id, 'SENT')}
                 >
-                  Phát hành
+                  {t('invoices.issue')}
                 </button>
               )}
               {preview.invoice.status === 'SENT' && (
@@ -341,12 +347,12 @@ export default function Invoices() {
                   className="btn"
                   onClick={() => setStatus(preview.invoice.invoice_id, 'PAID')}
                 >
-                  Đã thanh toán
+                  {t('invoices.markPaid')}
                 </button>
               )}
               <button type="button" className="btn" onClick={printPreview}>In</button>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={downloadPdf}>
-                Tải PDF
+                {t('invoices.downloadPdf')}
               </button>
             </>
           )}
@@ -361,24 +367,34 @@ export default function Invoices() {
               <div>
                 <div><strong>{preview.invoice.customer_name}</strong></div>
                 <div>{preview.invoice.customer_code}</div>
-                <div>MST: {preview.invoice.tax_id || '—'}</div>
+                <div>{t('invoices.taxIdLine', { id: preview.invoice.tax_id || '—' })}</div>
                 <div>{preview.invoice.billing_address || ''}</div>
               </div>
             </div>
-            <div>Kỳ dịch vụ: {preview.invoice.period_start} — {preview.invoice.period_end}</div>
             <div>
-              Hạn thanh toán: {preview.invoice.due_date || '—'} · Trạng thái: {preview.invoice.status}
+              {t('invoices.servicePeriod', {
+                from: preview.invoice.period_start,
+                to: preview.invoice.period_end,
+              })}
+            </div>
+            <div>
+              {t('invoices.dueAndStatus', {
+                due: preview.invoice.due_date || '—',
+                status: preview.invoice.status,
+              })}
             </div>
             {preview.invoice.contract_number && (
-              <div>Hợp đồng: {preview.invoice.contract_number}</div>
+              <div>
+                {t('invoices.contractLine', { number: preview.invoice.contract_number })}
+              </div>
             )}
             <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 16 }}>
               <thead>
                 <tr>
-                  <th>Dịch vụ</th>
-                  <th>Số lượng</th>
-                  <th>Đơn giá</th>
-                  <th style={{ textAlign: 'right' }}>Thành tiền</th>
+                  <th>{t('invoices.service')}</th>
+                  <th>{t('salesOrders.quantity')}</th>
+                  <th>{t('invoices.unitPrice')}</th>
+                  <th style={{ textAlign: 'right' }}>{t('invoices.lineTotal')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -395,10 +411,14 @@ export default function Invoices() {
               </tbody>
             </table>
             <div style={{ textAlign: 'right', fontSize: 18, fontWeight: 700, marginTop: 20 }}>
-              Tổng cộng: {money(preview.invoice.total_amount, preview.invoice.currency)}
+              {t('invoices.grandTotal', {
+                total: money(preview.invoice.total_amount, preview.invoice.currency),
+              })}
             </div>
             {preview.invoice.notes && (
-              <div style={{ marginTop: 20 }}>Ghi chú: {preview.invoice.notes}</div>
+              <div style={{ marginTop: 20 }}>
+                {t('invoices.notesLine', { notes: preview.invoice.notes })}
+              </div>
             )}
           </div>
         </Modal>
