@@ -3,17 +3,21 @@ import { api } from '../api.js';
 import PageHeader from '../components/PageHeader.jsx';
 import DataTable from '../components/DataTable.jsx';
 import Modal from '../components/Modal.jsx';
+import { useLocale } from '../i18n/locale.jsx';
 
 // Nhãn tiếng Việt cho từng feature key. Danh sách key thật lấy từ
 // server (all_feature_keys) chứ không hardcode ở đây: nếu backend thêm
 // key mới mà trang này chưa có nhãn thì vẫn hiện ra (dùng chính key làm
 // nhãn) thay vì biến mất khỏi UI và không ai gán được.
-const FEATURE_LABELS = {
-  inventory: 'Xem tồn kho của mình',
-  orders: 'Đơn xuất & trạng thái',
-  inbound: 'Hàng nhập dự kiến',
-  invoices: 'Hóa đơn',
-  reports: 'Báo cáo',
+// Keyed, because the labels render in a checkbox list and a summary
+// column. The keys themselves are the portal's feature flags and come
+// back from the API, so an unknown one falls through to its own name.
+const FEATURE_LABEL_KEYS = {
+  inventory: 'customerUsers.featureInventory',
+  orders: 'customerUsers.featureOrders',
+  inbound: 'customerUsers.featureInbound',
+  invoices: 'customerUsers.featureInvoices',
+  reports: 'customerUsers.featureReports',
 };
 
 const EMPTY_FORM = { feature_keys: [], must_change_password: true };
@@ -25,9 +29,10 @@ async function responseError(res, fallback) {
 }
 
 export default function CustomerUsers() {
+  const { t } = useLocale();
   const [rows, setRows] = useState([]);
   const [customers, setCustomers] = useState([]);
-  const [allFeatureKeys, setAllFeatureKeys] = useState(Object.keys(FEATURE_LABELS));
+  const [allFeatureKeys, setAllFeatureKeys] = useState(Object.keys(FEATURE_LABEL_KEYS));
   const [form, setForm] = useState(null);
   const [featureForm, setFeatureForm] = useState(null);
   const [error, setError] = useState('');
@@ -52,11 +57,11 @@ export default function CustomerUsers() {
   );
 
   async function save() {
-    if (!form?.customer_id) { setError('Phải chọn khách hàng'); return; }
+    if (!form?.customer_id) { setError(t('customerUsers.customerRequired')); return; }
     if (!form.customer_user_id) {
-      if (!form.username?.trim()) { setError('Tên đăng nhập là bắt buộc'); return; }
-      if (!form.password) { setError('Mật khẩu là bắt buộc'); return; }
-      if (!form.full_name?.trim()) { setError('Họ tên là bắt buộc'); return; }
+      if (!form.username?.trim()) { setError(t('customerUsers.usernameRequired')); return; }
+      if (!form.password) { setError(t('customerUsers.passwordRequired')); return; }
+      if (!form.full_name?.trim()) { setError(t('customerUsers.fullNameRequired')); return; }
     }
     setSaving(true); setError('');
 
@@ -86,14 +91,14 @@ export default function CustomerUsers() {
     }
 
     setSaving(false);
-    if (!res?.ok) { setError(await responseError(res, 'Không lưu được tài khoản')); return; }
+    if (!res?.ok) { setError(await responseError(res, t('customerUsers.saveFailed'))); return; }
     setForm(null); await load();
   }
 
   async function openFeatures(row) {
     setError('');
     const res = await api.get(`/admin/customer-users/${row.customer_user_id}/features`);
-    if (!res?.ok) { setError(await responseError(res, 'Không tải được quyền')); return; }
+    if (!res?.ok) { setError(await responseError(res, t('customerUsers.loadFeaturesFailed'))); return; }
     const data = await res.json();
     if (data.all_feature_keys?.length) setAllFeatureKeys(data.all_feature_keys);
     setFeatureForm({
@@ -110,14 +115,14 @@ export default function CustomerUsers() {
       { feature_keys: featureForm.feature_keys },
     );
     setSaving(false);
-    if (!res?.ok) { setError(await responseError(res, 'Không lưu được quyền')); return; }
+    if (!res?.ok) { setError(await responseError(res, t('customerUsers.saveFeaturesFailed'))); return; }
     setFeatureForm(null); await load();
   }
 
   async function deactivate(row) {
     setError('');
     const res = await api.delete(`/admin/customer-users/${row.customer_user_id}`);
-    if (!res?.ok) { setError(await responseError(res, 'Không ngừng được tài khoản')); return; }
+    if (!res?.ok) { setError(await responseError(res, t('customerUsers.deactivateFailed'))); return; }
     await load();
   }
 
@@ -126,39 +131,39 @@ export default function CustomerUsers() {
   }
 
   const columns = [
-    { key: 'username', label: 'Tên đăng nhập' },
-    { key: 'full_name', label: 'Họ tên' },
+    { key: 'username', labelKey: 'common.username' },
+    { key: 'full_name', labelKey: 'common.fullName' },
     {
       key: 'customer_code',
-      label: 'Khách hàng',
+      labelKey: 'common.customer',
       render: (row) => `${row.customer_code || '-'} · ${row.customer_name || ''}`,
     },
-    { key: 'email', label: 'Email', render: (row) => row.email || '-' },
+    { key: 'email', labelKey: 'customers.email', render: (row) => row.email || '-' },
     {
       key: 'feature_keys',
-      label: 'Quyền',
+      labelKey: 'customerUsers.features',
       render: (row) => (row.feature_keys?.length
-        ? row.feature_keys.map((k) => FEATURE_LABELS[k] || k).join(', ')
+        ? row.feature_keys.map((k) => (FEATURE_LABEL_KEYS[k] ? t(FEATURE_LABEL_KEYS[k]) : k)).join(', ')
         // Không có quyền nào là trạng thái hợp lệ, không phải lỗi: tài
         // khoản vẫn đăng nhập và đổi mật khẩu được, ngoài ra không thấy gì.
-        : 'Chưa gán quyền'),
+        : t('customerUsers.noFeatures')),
     },
     {
       key: 'must_change_password',
-      label: 'Đổi MK lần đầu',
-      render: (row) => (row.must_change_password ? 'Bắt buộc' : '-'),
+      labelKey: 'customerUsers.mustChange',
+      render: (row) => (row.must_change_password ? t('customerUsers.required') : '-'),
     },
     {
       key: 'last_login',
-      label: 'Đăng nhập cuối',
+      labelKey: 'customerUsers.lastLogin',
       render: (row) => (row.last_login ? new Date(row.last_login).toLocaleString('vi-VN') : 'Chưa'),
     },
     {
       key: 'is_active',
-      label: 'Trạng thái',
+      labelKey: 'common.status',
       render: (row) => (
         <span className={`status-tag ${row.is_active ? 'status-active' : 'status-cancelled'}`}>
-          {row.is_active ? 'Đang hoạt động' : 'Ngừng'}
+          {t(row.is_active ? 'customers.statusActive' : 'customers.statusInactive')}
         </span>
       ),
     },
@@ -167,10 +172,10 @@ export default function CustomerUsers() {
       label: '',
       render: (row) => (
         <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
-          <button type="button" className="btn btn-sm" onClick={() => { setError(''); setForm({ ...row, password: '' }); }}>Sửa</button>
-          <button type="button" className="btn btn-sm" onClick={() => openFeatures(row)}>Quyền</button>
+          <button type="button" className="btn btn-sm" onClick={() => { setError(''); setForm({ ...row, password: '' }); }}>{t('common.edit')}</button>
+          <button type="button" className="btn btn-sm" onClick={() => openFeatures(row)}>{t('customerUsers.features')}</button>
           {row.is_active && (
-            <button type="button" className="btn btn-sm btn-danger" onClick={() => deactivate(row)}>Ngừng</button>
+            <button type="button" className="btn btn-sm btn-danger" onClick={() => deactivate(row)}>{t('customers.statusInactive')}</button>
           )}
         </div>
       ),
@@ -179,9 +184,9 @@ export default function CustomerUsers() {
 
   return (
     <div>
-      <PageHeader title="Tài khoản cổng khách hàng">
+      <PageHeader title={t('nav.customerUsers')}>
         <button type="button" className="btn btn-primary" onClick={() => { setError(''); setForm({ ...EMPTY_FORM }); }}>
-          Thêm tài khoản
+          {t('customerUsers.addAccount')}
         </button>
       </PageHeader>
 
@@ -191,13 +196,15 @@ export default function CustomerUsers() {
 
       {form && (
         <Modal
-          title={form.customer_user_id ? 'Cập nhật tài khoản' : 'Thêm tài khoản khách hàng'}
+          title={t(form.customer_user_id
+            ? 'customerUsers.editAccount'
+            : 'customerUsers.addCustomerAccount')}
           onClose={() => setForm(null)}
           footer={(
             <>
-              <button type="button" className="btn" onClick={() => setForm(null)}>Hủy</button>
+              <button type="button" className="btn" onClick={() => setForm(null)}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={saving} onClick={save}>
-                {saving ? 'Đang lưu...' : 'Lưu'}
+                {t(saving ? 'common.saving' : 'common.save')}
               </button>
             </>
           )}
@@ -205,7 +212,7 @@ export default function CustomerUsers() {
           {error && <div className="alert alert-error">{error}</div>}
 
           <div className="form-group">
-            <label htmlFor="cu-customer">Khách hàng *</label>
+            <label htmlFor="cu-customer">{t('customers.customerRequired')}</label>
             <select
               id="cu-customer"
               className="form-input"
@@ -214,7 +221,7 @@ export default function CustomerUsers() {
               value={form.customer_id || ''}
               onChange={(e) => setForm({ ...form, customer_id: e.target.value })}
             >
-              <option value="">Chọn khách hàng</option>
+              <option value="">{t('customers.pickCustomer')}</option>
               {activeCustomers.map((c) => (
                 <option key={c.customer_id} value={c.customer_id}>
                   {c.customer_code} · {c.customer_name}
@@ -223,14 +230,14 @@ export default function CustomerUsers() {
             </select>
             {form.customer_user_id && (
               <small className="form-hint">
-                Không đổi được khách hàng của tài khoản đã tạo. Hãy ngừng tài khoản này và tạo tài khoản mới.
+                {t('customerUsers.customerFixedHint')}
               </small>
             )}
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="cu-username">Tên đăng nhập *</label>
+              <label htmlFor="cu-username">{t('customerUsers.usernameLabel')}</label>
               <input
                 id="cu-username"
                 className="form-input"
@@ -240,7 +247,7 @@ export default function CustomerUsers() {
               />
             </div>
             <div className="form-group">
-              <label htmlFor="cu-fullname">Họ tên *</label>
+              <label htmlFor="cu-fullname">{t('customerUsers.fullNameLabel')}</label>
               <input
                 id="cu-fullname"
                 className="form-input"
@@ -252,7 +259,7 @@ export default function CustomerUsers() {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="cu-email">Email</label>
+              <label htmlFor="cu-email">{t('customers.email')}</label>
               <input
                 id="cu-email"
                 type="email"
@@ -263,13 +270,15 @@ export default function CustomerUsers() {
             </div>
             <div className="form-group">
               <label htmlFor="cu-password">
-                {form.customer_user_id ? 'Đặt lại mật khẩu' : 'Mật khẩu *'}
+                {t(form.customer_user_id
+                  ? 'customerUsers.resetPassword'
+                  : 'customerUsers.passwordLabel')}
               </label>
               <input
                 id="cu-password"
                 type="password"
                 className="form-input"
-                placeholder={form.customer_user_id ? 'Để trống nếu không đổi' : ''}
+                placeholder={form.customer_user_id ? t('customerUsers.blankToKeep') : ''}
                 value={form.password || ''}
                 onChange={(e) => setForm({ ...form, password: e.target.value })}
               />
@@ -285,7 +294,7 @@ export default function CustomerUsers() {
           {!form.customer_user_id && (
             <>
               <div className="form-group">
-                <label htmlFor="cu-features-new">Quyền truy cập</label>
+                <label htmlFor="cu-features-new">{t('customerUsers.accessFeatures')}</label>
                 <div id="cu-features-new" style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>
                   {allFeatureKeys.map((key) => (
                     <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -297,7 +306,7 @@ export default function CustomerUsers() {
                           feature_keys: toggleFeature(form.feature_keys || [], key),
                         })}
                       />
-                      {FEATURE_LABELS[key] || key}
+                      {FEATURE_LABEL_KEYS[key] ? t(FEATURE_LABEL_KEYS[key]) : key}
                     </label>
                   ))}
                 </div>
@@ -309,10 +318,10 @@ export default function CustomerUsers() {
                     checked={form.must_change_password !== false}
                     onChange={(e) => setForm({ ...form, must_change_password: e.target.checked })}
                   />
-                  Bắt đổi mật khẩu ở lần đăng nhập đầu
+                  {t('customerUsers.forceChange')}
                 </label>
                 <small className="form-hint">
-                  Nên bật, để bạn không giữ một mật khẩu còn dùng được của khách hàng.
+                  {t('customerUsers.forceChangeHint')}
                 </small>
               </div>
             </>
@@ -326,7 +335,7 @@ export default function CustomerUsers() {
                   checked={form.is_active !== false}
                   onChange={(e) => setForm({ ...form, is_active: e.target.checked })}
                 />
-                Đang hoạt động
+                {t('customers.statusActive')}
               </label>
             </div>
           )}
@@ -335,21 +344,20 @@ export default function CustomerUsers() {
 
       {featureForm && (
         <Modal
-          title={`Quyền của ${featureForm.username}`}
+          title={t('customerUsers.featuresOf', { user: featureForm.username })}
           onClose={() => setFeatureForm(null)}
           footer={(
             <>
-              <button type="button" className="btn" onClick={() => setFeatureForm(null)}>Hủy</button>
+              <button type="button" className="btn" onClick={() => setFeatureForm(null)}>{t('common.cancel')}</button>
               <button type="button" className="btn btn-primary" disabled={saving} onClick={saveFeatures}>
-                {saving ? 'Đang lưu...' : 'Lưu quyền'}
+                {t(saving ? 'common.saving' : 'customerUsers.saveFeatures')}
               </button>
             </>
           )}
         >
           {error && <div className="alert alert-error">{error}</div>}
           <p className="form-hint">
-            Bỏ hết dấu tick là hợp lệ: tài khoản vẫn đăng nhập và đổi mật khẩu được,
-            ngoài ra không thấy dữ liệu nào.
+            {t('customerUsers.noFeaturesHint')}
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {allFeatureKeys.map((key) => (
@@ -362,7 +370,7 @@ export default function CustomerUsers() {
                     feature_keys: toggleFeature(featureForm.feature_keys, key),
                   })}
                 />
-                {FEATURE_LABELS[key] || key}
+                {FEATURE_LABEL_KEYS[key] ? t(FEATURE_LABEL_KEYS[key]) : key}
               </label>
             ))}
           </div>

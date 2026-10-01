@@ -18,7 +18,6 @@
 export const UNCONVERTED = [
   { file: 'pages/Adjustments.jsx', routes: ['/adjustments'] },
   { file: 'pages/AuditLog.jsx', routes: ['/audit-log'] },
-  { file: 'pages/CustomerUsers.jsx', routes: ['/customer-users'] },
   { file: 'pages/CycleCountApproval.jsx', routes: ['/count-approvals'] },
   { file: 'pages/CycleCounts.jsx', routes: ['/cycle-counts'] },
   { file: 'pages/Data.jsx', routes: ['/data'] },
@@ -36,7 +35,6 @@ export const UNCONVERTED = [
   { file: 'pages/PutAway.jsx', routes: ['/putaway'] },
   { file: 'pages/RMA.jsx', routes: ['/returns/rma'] },
   { file: 'pages/RateCards.jsx', routes: ['/rate-cards'] },
-  { file: 'pages/Receiving.jsx', routes: ['/receiving'] },
   { file: 'pages/Refunds.jsx', routes: ['/returns/refunds'] },
   { file: 'pages/Returns.jsx', routes: ['/returns'] },
   { file: 'pages/Settings.jsx', routes: ['/settings'] },

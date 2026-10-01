@@ -87,15 +87,15 @@ describe('CustomerUsers page', () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
     expect(screen.getByText('C-A · Alpha')).toBeTruthy();
-    expect(screen.getByText('Xem tồn kho của mình')).toBeTruthy();
+    expect(screen.getByText('See their own stock')).toBeTruthy();
   });
 
   it('offers only active customers when provisioning', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByText('Thêm tài khoản'));
+    fireEvent.click(screen.getByText('Add account'));
 
-    const select = await screen.findByLabelText('Khách hàng *');
+    const select = await screen.findByLabelText('Customer *');
     const values = Array.from(select.options).map((o) => o.value);
     expect(values).toContain('cust-a');
     expect(values).toContain('cust-b');
@@ -107,10 +107,10 @@ describe('CustomerUsers page', () => {
   it('defaults a new account to forced password change', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByText('Thêm tài khoản'));
+    fireEvent.click(screen.getByText('Add account'));
 
     const forced = await screen.findByLabelText(
-      /Bắt đổi mật khẩu ở lần đăng nhập đầu/,
+      /Force a password change on first sign-in/,
     );
     expect(forced.checked).toBe(true);
   });
@@ -119,22 +119,22 @@ describe('CustomerUsers page', () => {
     postMock.mockReturnValue(ok({ customer_user_id: 8 }));
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByText('Thêm tài khoản'));
+    fireEvent.click(screen.getByText('Add account'));
 
-    fireEvent.change(await screen.findByLabelText('Khách hàng *'), {
+    fireEvent.change(await screen.findByLabelText('Customer *'), {
       target: { value: 'cust-b' },
     });
-    fireEvent.change(screen.getByLabelText('Tên đăng nhập *'), {
+    fireEvent.change(screen.getByLabelText('Username *'), {
       target: { value: 'bravo-user' },
     });
-    fireEvent.change(screen.getByLabelText('Họ tên *'), {
+    fireEvent.change(screen.getByLabelText('Full name *'), {
       target: { value: 'Bravo Person' },
     });
-    fireEvent.change(screen.getByLabelText('Mật khẩu *'), {
+    fireEvent.change(screen.getByLabelText('Password *'), {
       target: { value: 'portal-pw-1' },
     });
-    fireEvent.click(screen.getByLabelText('Đơn xuất & trạng thái'));
-    fireEvent.click(screen.getByText('Lưu'));
+    fireEvent.click(screen.getByLabelText('Outbound orders & status'));
+    fireEvent.click(screen.getByText('Save'));
 
     await waitFor(() => expect(postMock).toHaveBeenCalled());
     const [path, body] = postMock.mock.calls[0];
@@ -148,12 +148,12 @@ describe('CustomerUsers page', () => {
     putMock.mockReturnValue(ok({ customer_user_id: 7 }));
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByText('Sửa'));
+    fireEvent.click(screen.getByText('Edit'));
 
-    fireEvent.change(await screen.findByLabelText('Họ tên *'), {
+    fireEvent.change(await screen.findByLabelText('Full name *'), {
       target: { value: 'Renamed' },
     });
-    fireEvent.click(screen.getByText('Lưu'));
+    fireEvent.click(screen.getByText('Save'));
 
     await waitFor(() => expect(putMock).toHaveBeenCalled());
     const [, body] = putMock.mock.calls[0];
@@ -168,8 +168,8 @@ describe('CustomerUsers page', () => {
     putMock.mockReturnValue(ok({ customer_user_id: 7 }));
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByText('Sửa'));
-    fireEvent.click(await screen.findByText('Lưu'));
+    fireEvent.click(screen.getByText('Edit'));
+    fireEvent.click(await screen.findByText('Save'));
 
     await waitFor(() => expect(putMock).toHaveBeenCalled());
     const [, body] = putMock.mock.calls[0];
@@ -179,12 +179,12 @@ describe('CustomerUsers page', () => {
   it('renders the feature checkboxes from the server catalogue', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByRole('button', { name: 'Quyền' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Access' }));
 
     // 'reports' has a label locally, but the point is that the list comes
     // from all_feature_keys so a key added server-side still appears.
-    await waitFor(() => expect(screen.getByText('Báo cáo')).toBeTruthy());
-    const inventory = screen.getByLabelText('Xem tồn kho của mình');
+    await waitFor(() => expect(screen.getByText('Reports')).toBeTruthy());
+    const inventory = screen.getByLabelText('See their own stock');
     expect(inventory.checked).toBe(true);
   });
 
@@ -192,11 +192,11 @@ describe('CustomerUsers page', () => {
     putMock.mockReturnValue(ok({ feature_keys: [] }));
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByRole('button', { name: 'Quyền' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Access' }));
 
-    const inventory = await screen.findByLabelText('Xem tồn kho của mình');
+    const inventory = await screen.findByLabelText('See their own stock');
     fireEvent.click(inventory);
-    fireEvent.click(screen.getByText('Lưu quyền'));
+    fireEvent.click(screen.getByText('Save access'));
 
     await waitFor(() => expect(putMock).toHaveBeenCalled());
     const [path, body] = putMock.mock.calls[0];
@@ -210,8 +210,8 @@ describe('CustomerUsers page', () => {
     );
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByRole('button', { name: 'Quyền' }));
-    fireEvent.click(await screen.findByText('Lưu quyền'));
+    fireEvent.click(screen.getByRole('button', { name: 'Access' }));
+    fireEvent.click(await screen.findByText('Save access'));
 
     await waitFor(() => expect(
       screen.getByText(/Unknown feature_key\(s\): bogus/),
@@ -222,7 +222,7 @@ describe('CustomerUsers page', () => {
     deleteMock.mockReturnValue(ok({ is_active: false }));
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByText('Ngừng'));
+    fireEvent.click(screen.getByText('Stopped'));
 
     await waitFor(() => expect(deleteMock).toHaveBeenCalledWith(
       '/admin/customer-users/7',
@@ -232,10 +232,10 @@ describe('CustomerUsers page', () => {
   it('requires a customer before saving', async () => {
     renderPage();
     await waitFor(() => expect(screen.getByText('alpha-user')).toBeTruthy());
-    fireEvent.click(screen.getByText('Thêm tài khoản'));
-    fireEvent.click(await screen.findByText('Lưu'));
+    fireEvent.click(screen.getByText('Add account'));
+    fireEvent.click(await screen.findByText('Save'));
 
-    await waitFor(() => expect(screen.getByText('Phải chọn khách hàng')).toBeTruthy());
+    await waitFor(() => expect(screen.getByText('A customer is required')).toBeTruthy());
     expect(postMock).not.toHaveBeenCalled();
   });
 });
