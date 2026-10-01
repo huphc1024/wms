@@ -101,7 +101,11 @@ function looksLikeCopy(s) {
   // difference between rejecting `fn(x)` and rejecting
   // `Rate limit (req/sec)`, a slider label that sat on screen
   // untranslated because this filter read it as code.
-  const CODEISH = /[|&]{2}|=>|[{};]|\w\.\w|\?\?|\+\+|===|!==|\w\(|\)\s*[.=]/;
+  // A quoted token inside what looks like JSX text is a comparison
+  // the scan cut in half: `cents > 0 ? 'up' : cents < 0` reads as text
+  // between the `>` and the `<`. Matching the ternary shape rather
+  // than the token catches `? '▲'` as well as `? 'up'`.
+  const CODEISH = /[|&]{2}|=>|[{};]|\w\.\w|\?\?|\+\+|===|!==|\w\(|\)\s*[.=]|[?:]\s*'/;
   if (CODEISH.test(withoutPlaceholders)) return false;
   // A template that builds a class name or a DOM id, not a sentence:
   // `topbar-lang-btn${i}`, `col-${n}`, `modal modal-${size}`,
@@ -239,21 +243,29 @@ export function detectLiterals(source) {
     const own = srcLines[i]
       .replace(/\bstyle\s*=\s*\{\{[^{}]*\}\}/g, 'style={{}}')
       .replace(/\bt\(\s*'[^']*'(\s*,[^)]*)?\)/g, 't(_)');
-    const inClassName = /\bclassName\s*=/.test(own);
+    // Blank the attribute rather than skip the line. Skipping it lost
+    // `<span><i className="x" /> {a ? 'Yesterday' : 'Prior day'}</span>`
+    // entirely -- the class was never the point, the ternary was.
+    const own2 = own.replace(
+      // A class built from a template has braces inside it, so the
+      // simple brace form cannot reach the end of it.
+      /\bclassName\s*=\s*(?:"[^"]*"|\{`[^`]*`\s*\}|\{[^{}]*\})/g,
+      'className=""',
+    );
 
-    for (const m of own.matchAll(/\{[^{}]*\}/g)) {
+    for (const m of own2.matchAll(/\{[^{}]*\}/g)) {
       let expr = m[0];
       // `value={form.x || 'new'}` picks a stored value, never a label.
       // The attribute name sits outside the braces, so it has to be
       // read from what precedes the match.
       if (/\b(?:value|key|id|htmlFor|list|type|role)\s*=\s*$/
-        .test(own.slice(0, m.index))) continue;
+        .test(own2.slice(0, m.index))) continue;
       // An arrow function in a container is an event handler. Nothing
       // in it is rendered, and its strings are state values --
       // `onClick={() => setTab('productivity')}`. A message setter
       // inside one is still caught, by rule 3, on the same line.
       if (/^\{\s*\(?[\w, ]*\)?\s*=>/.test(expr)) continue;
-      if (inClassName || NOT_COPY.test(expr)) continue;
+      if (NOT_COPY.test(expr)) continue;
       // The right-hand side of a comparison is an enum value, not copy:
       // in `{mode === 'shrink' ? 'Reduce' : 'Add'}` only the last two
       // are read by anyone.
@@ -261,7 +273,7 @@ export function detectLiterals(source) {
       // Same for the value of a key that names a variant rather than
       // carrying text -- `{ type: 'error', message: 'Chọn một pallet' }`
       // has one string a user reads and one the code branches on.
-      const VARIANT_KEY = 'type|intent|kind|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|fontFamily|textAlign|textTransform|flexDirection|justifyContent|alignItems|alignSelf|whiteSpace|overflow|overflowY|overflowX|cursor|position|display|q|className|active|per_page';
+      const VARIANT_KEY = 'type|intent|kind|style|currency|month|day|hour|minute|second|weekday|year|timeZone|locale|era|dateStyle|timeStyle|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|fontFamily|textAlign|textTransform|flexDirection|justifyContent|alignItems|alignSelf|whiteSpace|overflow|overflowY|overflowX|cursor|position|display|q|className|active|per_page';
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*'[^']*'`, 'g'), '');
       // ...and their array form, e.g. `pageKeys: ['warehouses', 'bins']`.
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*\\[[^\\]]*\\]`, 'g'), '');
@@ -299,8 +311,8 @@ export function detectLiterals(source) {
     //    test cannot reliably tell those from a lowercase sentence.
     //    The attribute itself can: a class template always sits on a
     //    line that says `className=`.
-    if (!NOT_COPY.test(scrubbed) && !/\bclassName\s*=/.test(scrubbed)) {
-      for (const m of scrubbed.matchAll(/`([^`]*\$\{[^`]*)`/g)) {
+    if (!NOT_COPY.test(own2)) {
+      for (const m of own2.matchAll(/`([^`]*\$\{[^`]*)`/g)) {
         const text = m[1].replace(/\$\{[^}]*\}/g, '{}');
         add(text, 'template');
       }
