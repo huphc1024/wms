@@ -3,8 +3,10 @@ import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import SkuBarcodeAutocomplete from '../components/SkuBarcodeAutocomplete.jsx';
+import { useLocale } from '../i18n/locale.jsx';
 
 export default function Adjustments() {
+  const { t } = useLocale();
   const { warehouseId } = useWarehouse();
   // Bin + item lookups switched from
   // "load every row client-side and filter in JS" to debounced
@@ -107,19 +109,19 @@ export default function Adjustments() {
     setSuccess('');
 
     if (!form.bin_id || !form.item_id || !form.quantity) {
-      setError('Bin, item, and quantity are required.');
+      setError(t('adjustments.allRequired'));
       return;
     }
 
     const reason = (form.reason || '').trim();
     if (!reason) {
-      setError('Reason is required for audit traceability.');
+      setError(t('adjustments.reasonRequired'));
       return;
     }
 
     const qty = parseInt(form.quantity, 10);
     if (isNaN(qty) || qty <= 0) {
-      setError('Quantity must be a positive number.');
+      setError(t('adjustments.positiveQty'));
       return;
     }
 
@@ -135,7 +137,7 @@ export default function Adjustments() {
       });
 
       if (res?.ok) {
-        setSuccess('Adjustment created successfully.');
+        setSuccess(t('adjustments.created'));
         setForm({ bin_id: '', item_id: '', adjustment_type: 'Add', quantity: '', reason: '' });
         setBinSearch('');
         setItemSearch('');
@@ -145,25 +147,25 @@ export default function Adjustments() {
         setError(data?.error || data?.message || 'Failed to create adjustment.');
       }
     } catch {
-      setError('Network error. Please try again.');
+      setError(t('common.networkError'));
     }
     setSubmitting(false);
   }
 
   function typeTag(type) {
     if (!type) return '-';
-    const t = type.toLowerCase();
-    if (t === 'add') return <span className="tag tag-success">Add</span>;
-    if (t === 'remove') return <span className="tag tag-danger">Remove</span>;
+    const kind = type.toLowerCase();
+    if (kind === 'add') return <span className="tag tag-success">{t('adjustments.add')}</span>;
+    if (kind === 'remove') return <span className="tag tag-danger">{t('adjustments.remove')}</span>;
     return <span className="tag tag-warning">{type}</span>;
   }
 
   return (
     <div>
-      <PageHeader title="Inventory Adjustments" />
+      <PageHeader title={t('nav.adjustments')} />
 
       <div className="settings-section">
-        <h3>Create Adjustment</h3>
+        <h3>{t('adjustments.create')}</h3>
 
         {success && <div className="alert alert-success" style={{ marginBottom: 12, padding: '8px 12px', background: 'var(--success-bg)', color: 'var(--success)', borderRadius: 8 }}>{success}</div>}
         {error && <div className="alert alert-error" style={{ marginBottom: 12, padding: '8px 12px', background: 'var(--danger-bg)', color: 'var(--danger)', borderRadius: 8 }}>{error}</div>}
@@ -171,10 +173,17 @@ export default function Adjustments() {
         <form onSubmit={handleSubmit}>
           <div className="form-row">
             <div className="form-group" ref={binRef} style={{ position: 'relative' }}>
-              <label>Bin {binSearching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>(searching...)</span>}</label>
+              <label>
+                {t('common.bin')}{' '}
+                {binSearching && (
+                  <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                    {t('interTransfers.searching')}
+                  </span>
+                )}
+              </label>
               <input
                 className="form-input mono"
-                placeholder="Type bin code to search"
+                placeholder={t('interTransfers.typeBinCode')}
                 value={binSearch}
                 onChange={(e) => { setBinSearch(e.target.value); updateForm('bin_id', ''); setBinOpen(true); }}
                 onFocus={() => setBinOpen(true)}
@@ -191,18 +200,25 @@ export default function Adjustments() {
               )}
               {binOpen && !binSearching && binSearch.trim().length >= 1 && !form.bin_id && binResults.length === 0 && (
                 <div style={{ ...dropdownStyle, padding: 12, fontSize: 12, color: 'var(--text-secondary)' }}>
-                  No bins match "{binSearch.trim()}" in this warehouse.
+                  {t('interTransfers.noBinsMatch', { query: binSearch.trim() })}
                 </div>
               )}
             </div>
 
             <div className="form-group">
-              <label>Item {itemSearching && <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>(searching...)</span>}</label>
+              <label>
+                {t('common.item')}{' '}
+                {itemSearching && (
+                  <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
+                    {t('interTransfers.searching')}
+                  </span>
+                )}
+              </label>
               <SkuBarcodeAutocomplete
                 listId="adjustments-item-options"
                 minChars={2}
                 perPage={25}
-                placeholder="Gõ hoặc scan SKU / barcode (tối thiểu 2 ký tự)"
+                placeholder={t('skuSearch.placeholderMin2')}
                 value={itemSearch}
                 onChange={(v) => { setItemSearch(v); updateForm('item_id', ''); }}
                 onItemSelect={(it) => { if (it) selectItem(it); }}
@@ -214,37 +230,37 @@ export default function Adjustments() {
 
           <div className="form-row">
             <div className="form-group">
-              <label>Type</label>
+              <label>{t('common.type')}</label>
               <div style={{ display: 'flex', gap: 16, paddingTop: 6 }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                   <input type="radio" name="adjustment_type" value="Add" checked={form.adjustment_type === 'Add'} onChange={() => updateForm('adjustment_type', 'Add')} />
-                  Add
+                  {t('adjustments.add')}
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                   <input type="radio" name="adjustment_type" value="Remove" checked={form.adjustment_type === 'Remove'} onChange={() => updateForm('adjustment_type', 'Remove')} />
-                  Remove
+                  {t('adjustments.remove')}
                 </label>
               </div>
             </div>
 
             <div className="form-group">
-              <label>Quantity</label>
+              <label>{t('salesOrders.quantity')}</label>
               <input
                 className="form-input"
                 type="number"
                 min="1"
-                placeholder="Qty"
+                placeholder={t('common.qty')}
                 value={form.quantity}
                 onChange={(e) => updateForm('quantity', e.target.value)}
               />
             </div>
 
             <div className="form-group" style={{ flex: 2 }}>
-              <label>Reason / Notes</label>
+              <label>{t('adjustments.reasonNotes')}</label>
               <textarea
                 className="form-input"
                 rows={2}
-                placeholder="Reason for adjustment..."
+                placeholder={t('adjustments.reasonPlaceholder')}
                 value={form.reason}
                 onChange={(e) => updateForm('reason', e.target.value)}
                 style={{ resize: 'vertical' }}
@@ -254,31 +270,31 @@ export default function Adjustments() {
 
           <div style={{ marginTop: 12 }}>
             <button className="btn btn-primary" type="submit" disabled={submitting}>
-              {submitting ? 'Submitting...' : 'Create Adjustment'}
+              {t(submitting ? 'interTransfers.submitting' : 'adjustments.create')}
             </button>
           </div>
         </form>
       </div>
 
       <div className="settings-section" style={{ marginTop: 24 }}>
-        <h3>Recent Adjustments</h3>
+        <h3>{t('adjustments.recent')}</h3>
         {loading ? (
-          <p style={{ color: 'var(--text-secondary)' }}>Loading...</p>
+          <p style={{ color: 'var(--text-secondary)' }}>{t('common.loading')}</p>
         ) : adjustments.length === 0 ? (
-          <p style={{ color: 'var(--text-secondary)' }}>No adjustments found.</p>
+          <p style={{ color: 'var(--text-secondary)' }}>{t('adjustments.empty')}</p>
         ) : (
           <div className="data-table-wrapper">
             <table className="data-table">
               <thead>
                 <tr>
-                  <th>Date</th>
-                  <th>Type</th>
-                  <th>SKU</th>
-                  <th>Item</th>
-                  <th>Bin</th>
-                  <th>Qty</th>
-                  <th>Reason</th>
-                  <th>User</th>
+                  <th>{t('posActivity.date')}</th>
+                  <th>{t('common.type')}</th>
+                  <th>{t('common.sku')}</th>
+                  <th>{t('common.item')}</th>
+                  <th>{t('common.bin')}</th>
+                  <th>{t('common.qty')}</th>
+                  <th>{t('backorders.reason')}</th>
+                  <th>{t('dashboard.user')}</th>
                 </tr>
               </thead>
               <tbody>

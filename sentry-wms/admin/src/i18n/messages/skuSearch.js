@@ -8,11 +8,13 @@
  */
 
 export const en = {
+  'skuSearch.placeholderMin2': 'Type or scan a SKU / barcode (at least 2 characters)',
   'skuSearch.noMatch': 'No SKU or barcode matches “{query}”.',
   'skuSearch.placeholder': 'Type or scan a SKU / barcode…',
 };
 
 export const vi = {
+  'skuSearch.placeholderMin2': 'Gõ hoặc scan SKU / barcode (tối thiểu 2 ký tự)',
   'skuSearch.noMatch': 'Không tìm thấy SKU/barcode khớp “{query}”.',
   'skuSearch.placeholder': 'Gõ hoặc scan SKU / barcode…',
 };

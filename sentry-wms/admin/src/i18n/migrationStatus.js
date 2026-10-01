@@ -16,13 +16,10 @@
  */
 
 export const UNCONVERTED = [
-  { file: 'pages/Adjustments.jsx', routes: ['/adjustments'] },
-  { file: 'pages/AuditLog.jsx', routes: ['/audit-log'] },
   { file: 'pages/CycleCountApproval.jsx', routes: ['/count-approvals'] },
   { file: 'pages/Data.jsx', routes: ['/data'] },
   { file: 'pages/Imports.jsx', routes: ['/imports'] },
   { file: 'pages/Integrations.jsx', routes: ['/integrations'] },
-  { file: 'pages/InterWarehouseTransfers.jsx', routes: ['/inter-warehouse-transfers'] },
   { file: 'pages/PickingBatches.jsx', routes: ['/picking-batches'] },
   { file: 'pages/PickingTickets.jsx', routes: ['/picking-tickets'] },
   { file: 'pages/PutAway.jsx', routes: ['/putaway'] },

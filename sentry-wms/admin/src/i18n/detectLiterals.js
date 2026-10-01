@@ -291,6 +291,12 @@ export function detectLiterals(source) {
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*'[^']*'`, 'g'), '');
       // ...and their array form, e.g. `pageKeys: ['warehouses', 'bins']`.
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*\\[[^\\]]*\\]`, 'g'), '');
+      // A fallback for a status-ish field is a value, not copy:
+      // `row.status || 'completed'`.
+      expr = expr.replace(
+        /\.\w*(?:[Ss]tatus|[Ss]tate|[Kk]ind|[Tt]ype)\s*\|\|\s*'[^']*'/g,
+        '',
+      );
       // A curried field setter names a form field, never copy:
       // `onChange={set('skus')}`.
       expr = expr.replace(/\bset\(\s*'[^']*'\s*\)/g, '');
@@ -334,6 +340,10 @@ export function detectLiterals(source) {
       // `next === 'paused' ? ... : 'active'` -- and reporting those
       // would train everyone to ignore this rule.
       if (!/\s/.test(m[1]) && !/\s/.test(m[2])) continue;
+      // ...and a class list is not a phrase either, however many words
+      // it has: `cond ? 'tag tag-success' : 'tag tag-info'`.
+      const CLASSY = /^[a-z0-9]+([-_ ][a-z0-9]+)*$/;
+      if ([m[1], m[2]].some((x) => /[-_]/.test(x) && CLASSY.test(x))) continue;
       add(m[1], 'ternary');
       add(m[2], 'ternary');
     }
