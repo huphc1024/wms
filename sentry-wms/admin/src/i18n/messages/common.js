@@ -107,6 +107,7 @@ export const en = {
   'table.next': 'Next',
   'table.pageOf': 'Page {page} of {pages} ({total} total)',
   'table.prev': 'Prev',
+  'table.range': '{from}-{to} of {total}',
   'theme.toDark': 'Switch to dark mode',
   'theme.toLight': 'Switch to light mode',
 };
@@ -216,6 +217,7 @@ export const vi = {
   'table.next': 'Sau',
   'table.pageOf': 'Trang {page} / {pages} (tổng {total})',
   'table.prev': 'Trước',
+  'table.range': '{from}-{to} trên {total}',
   'theme.toDark': 'Chuyển sang chế độ tối',
   'theme.toLight': 'Chuyển sang chế độ sáng',
 };

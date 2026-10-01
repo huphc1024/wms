@@ -55,7 +55,6 @@ export const UNCONVERTED = [
   { file: 'pages/Vendors.jsx', routes: ['/vendors'] },
   { file: 'pages/WarehouseSimulation.jsx', routes: ['/warehouse-simulation'] },
   { file: 'pages/Warehouses.jsx', routes: ['/data/warehouses'] },
-  { file: 'pages/Webhooks.jsx', routes: ['/webhooks'] },
   { file: 'pages/Zones.jsx', routes: ['/data/zones'] },
 ];
 

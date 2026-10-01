@@ -94,7 +94,11 @@ function looksLikeCopy(s) {
   // presence: `foo(` is a call, `) =>` and `).` are expressions, but a
   // parenthesised word -- "(blank)", "(none)", "(no customer)" -- is
   // ordinary copy, and rejecting every paren threw all of those away.
-  const CODEISH = /[|&]{2}|=>|[{};]|\w\.\w|\?\?|\+\+|===|!==|\w\s*\(|\)\s*[.=]/;
+  // A call has no space before its bracket. Requiring that is the
+  // difference between rejecting `fn(x)` and rejecting
+  // `Rate limit (req/sec)`, a slider label that sat on screen
+  // untranslated because this filter read it as code.
+  const CODEISH = /[|&]{2}|=>|[{};]|\w\.\w|\?\?|\+\+|===|!==|\w\(|\)\s*[.=]/;
   if (CODEISH.test(withoutPlaceholders)) return false;
   // A template that builds a class name or a DOM id, not a sentence:
   // `topbar-lang-btn${i}`, `col-${n}`, `modal modal-${size}`,
@@ -211,7 +215,13 @@ export function detectLiterals(source) {
     // next line, so `if (open) {` + `addEventListener('mousedown', ...)`
     // reads as a container holding copy. A container that renders text
     // is written on one line; text that wraps is rule 1a's job.
-    const own = srcLines[i].replace(/\bt\(\s*'[^']*'(\s*,[^)]*)?\)/g, 't(_)');
+    // A style object holds CSS, never copy, and some of its values are
+    // ordinary words -- `borderCollapse: 'collapse'`. Emptying the
+    // object beats adding those words to the CSS list, which would also
+    // blind the scan to a button that genuinely says "Collapse".
+    const own = srcLines[i]
+      .replace(/\bstyle\s*=\s*\{\{[^{}]*\}\}/g, 'style={{}}')
+      .replace(/\bt\(\s*'[^']*'(\s*,[^)]*)?\)/g, 't(_)');
     const inClassName = /\bclassName\s*=/.test(own);
 
     for (const m of own.matchAll(/\{[^{}]*\}/g)) {
