@@ -4,18 +4,19 @@ import { api } from '../api.js';
 import DataTable from '../components/DataTable.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Modal from '../components/Modal.jsx';
+import { useLocale } from '../i18n/locale.jsx';
 
 const FILTER_OPTIONS = [
-  { label: 'Active', value: 'active' },
-  { label: 'Archived', value: 'archived' },
-  { label: 'All', value: 'all' },
+  { labelKey: 'items.filterActive', value: 'active' },
+  { labelKey: 'items.filterArchived', value: 'archived' },
+  { labelKey: 'common.all', value: 'all' },
 ];
 
 const STORAGE_PROFILES = [
-  { value: 'HEAVY', label: 'ZONE A — Hàng nặng' },
-  { value: 'FMCG', label: 'ZONE B — FMCG nhẹ' },
-  { value: 'FULFILLMENT', label: 'ZONE C — Fulfillment/backstock' },
-  { value: 'PROJECT', label: 'ZONE D — Project/overflow' },
+  { value: 'HEAVY', labelKey: 'items.profileHeavy' },
+  { value: 'FMCG', labelKey: 'items.profileFmcg' },
+  { value: 'FULFILLMENT', labelKey: 'items.profileFulfillment' },
+  { value: 'PROJECT', labelKey: 'items.profileProject' },
 ];
 const KG_TO_LB = 2.2046226218;
 const CM_TO_IN = 0.3937007874;
@@ -36,6 +37,7 @@ function itemToForm(item) {
 }
 
 export default function Items() {
+  const { t } = useLocale();
   const [searchParams] = useSearchParams();
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
@@ -234,37 +236,45 @@ export default function Items() {
   }
 
   const columns = [
-    { key: 'sku', label: 'SKU', mono: true },
-    { key: 'item_name', label: 'Item Name' },
-    { key: 'upc', label: 'UPC', mono: true, render: (r) => r.upc || '-' },
-    { key: 'default_bin_code', label: 'Default Bin', mono: true, render: (r) => r.default_bin_code || '\u2013' },
-    { key: 'storage_profile', label: '3PL Zone', render: (r) => r.storage_profile || '-' },
-    { key: 'category', label: 'Category', render: (r) => r.category || '-' },
-    { key: 'weight_lbs', label: 'Weight', render: (r) => r.weight_lbs != null ? `${(r.weight_lbs / KG_TO_LB).toFixed(2)} kg` : '-' },
-    { key: 'owner_customer_code', label: 'Owner', render: (r) => r.owner_customer_code || 'Own stock' },
-    { key: 'is_active', label: 'Active', render: (r) => r.is_active ? 'Yes' : 'No' },
+    { key: 'sku', labelKey: 'common.sku', mono: true },
+    { key: 'item_name', labelKey: 'common.itemName' },
+    { key: 'upc', labelKey: 'common.upc', mono: true, render: (r) => r.upc || '-' },
+    { key: 'default_bin_code', labelKey: 'items.defaultBin', mono: true, render: (r) => r.default_bin_code || '\u2013' },
+    { key: 'storage_profile', labelKey: 'items.zone3pl', render: (r) => r.storage_profile || '-' },
+    { key: 'category', labelKey: 'items.category', render: (r) => r.category || '-' },
+    { key: 'weight_lbs', labelKey: 'items.weight', render: (r) => r.weight_lbs != null ? `${(r.weight_lbs / KG_TO_LB).toFixed(2)} kg` : '-' },
+    {
+      key: 'owner_customer_code',
+      labelKey: 'items.owner',
+      render: (r) => r.owner_customer_code || t('items.ownStock'),
+    },
+    {
+      key: 'is_active',
+      labelKey: 'items.active',
+      render: (r) => t(r.is_active ? 'common.yes' : 'common.no'),
+    },
     { key: 'actions', label: '', render: (r) => (
       <div style={{ display: 'flex', gap: 4 }}>
-        <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label="Edit" title="Edit">&#9998;</button>
-        <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); setError(''); setOwnerForm({ id: r.id, sku: r.sku, owner_customer_id: r.owner_customer_id || '' }); }} aria-label="Set owner" title="Set owner">&#128100;</button>
-        <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); deleteItem(r.id || r.item_id); }} aria-label="Delete" title="Delete">&#128465;</button>
+        <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); openEdit(r); }} aria-label={t('common.edit')} title={t('common.edit')}>&#9998;</button>
+        <button className="btn btn-sm" onClick={(e) => { e.stopPropagation(); setError(''); setOwnerForm({ id: r.id, sku: r.sku, owner_customer_id: r.owner_customer_id || '' }); }} aria-label={t('items.setOwner')} title={t('items.setOwner')}>&#128100;</button>
+        <button className="btn btn-sm btn-danger" onClick={(e) => { e.stopPropagation(); deleteItem(r.id || r.item_id); }} aria-label={t('common.delete')} title={t('common.delete')}>&#128465;</button>
       </div>
     )},
   ];
 
   const invCols = [
-    { key: 'bin_code', label: 'Bin', mono: true },
-    { key: 'quantity_on_hand', label: 'On Hand' },
-    { key: 'quantity_allocated', label: 'Allocated' },
+    { key: 'bin_code', labelKey: 'common.bin', mono: true },
+    { key: 'quantity_on_hand', labelKey: 'common.onHand' },
+    { key: 'quantity_allocated', labelKey: 'common.allocated' },
   ];
 
   return (
     <div>
-      <PageHeader title="Items">
-        <button className="btn btn-primary" onClick={openCreate}>New Item</button>
+      <PageHeader title={t('nav.items')}>
+        <button className="btn btn-primary" onClick={openCreate}>{t('items.newItem')}</button>
       </PageHeader>
       <div className="filter-bar">
-        <input className="form-input" placeholder="Search by SKU, name, or UPC..." value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
+        <input className="form-input" placeholder={t('items.searchPlaceholder')} value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
         <select
           className="form-select"
           value={filter}
@@ -272,7 +282,7 @@ export default function Items() {
           style={{ width: 'auto', minWidth: 120 }}
         >
           {FILTER_OPTIONS.map((opt) => (
-            <option key={opt.value} value={opt.value}>{opt.label}</option>
+            <option key={opt.value} value={opt.value}>{t(opt.labelKey)}</option>
           ))}
         </select>
       </div>
@@ -280,40 +290,49 @@ export default function Items() {
 
       {detail && !showModal && (
         <Modal title={detail.item_name || detail.sku} onClose={() => setDetail(null)}
-          footer={<button className="btn" onClick={() => setDetail(null)}>Close</button>}
+          footer={<button className="btn" onClick={() => setDetail(null)}>{t('common.close')}</button>}
         >
           <div className="detail-grid">
-            <span className="detail-label">SKU</span><span className="mono">{detail.sku}</span>
-            <span className="detail-label">UPC</span><span className="mono">{detail.upc || '-'}</span>
-            <span className="detail-label">Category</span><span>{detail.category || '-'}</span>
-            <span className="detail-label">3PL Zone</span><span>{detail.storage_profile || '-'}</span>
-            <span className="detail-label">Weight</span><span>{detail.weight_lbs != null ? `${(detail.weight_lbs / KG_TO_LB).toFixed(3)} kg` : '-'}</span>
-            <span className="detail-label">Dimensions</span>
+            <span className="detail-label">{t('common.sku')}</span><span className="mono">{detail.sku}</span>
+            <span className="detail-label">{t('common.upc')}</span><span className="mono">{detail.upc || '-'}</span>
+            <span className="detail-label">{t('items.category')}</span><span>{detail.category || '-'}</span>
+            <span className="detail-label">{t('items.zone3pl')}</span><span>{detail.storage_profile || '-'}</span>
+            <span className="detail-label">{t('items.weight')}</span><span>{detail.weight_lbs != null ? `${(detail.weight_lbs / KG_TO_LB).toFixed(3)} kg` : '-'}</span>
+            <span className="detail-label">{t('items.dimensions')}</span>
             <span>
               {[detail.length_in, detail.width_in, detail.height_in].every((v) => v != null)
                 ? `${(detail.length_in / CM_TO_IN).toFixed(1)} × ${(detail.width_in / CM_TO_IN).toFixed(1)} × ${(detail.height_in / CM_TO_IN).toFixed(1)} cm`
                 : '-'}
             </span>
-            <span className="detail-label">Lot / Expiry</span><span>{detail.is_lot_tracked ? 'Tracked' : 'Not tracked'}</span>
-            <span className="detail-label">Serial</span><span>{detail.is_serial_tracked ? 'Tracked' : 'Not tracked'}</span>
-            <span className="detail-label">Reorder</span><span>{detail.reorder_point ?? 0} / qty {detail.reorder_qty ?? 0}</span>
-            <span className="detail-label">Barcode aliases</span><span className="mono">{(detail.barcode_aliases || []).join(', ') || '-'}</span>
-            <span className="detail-label">Description</span><span>{detail.description || '-'}</span>
-            <span className="detail-label">Active</span><span>{detail.is_active ? 'Yes' : 'No'}</span>
+            <span className="detail-label">{t('items.lotExpiry')}</span>
+            <span>{t(detail.is_lot_tracked ? 'items.tracked' : 'items.notTracked')}</span>
+            <span className="detail-label">{t('items.serial')}</span>
+            <span>{t(detail.is_serial_tracked ? 'items.tracked' : 'items.notTracked')}</span>
+            <span className="detail-label">{t('items.reorder')}</span>
+            <span>
+              {t('items.reorderValue', {
+                point: detail.reorder_point ?? 0,
+                qty: detail.reorder_qty ?? 0,
+              })}
+            </span>
+            <span className="detail-label">{t('items.barcodeAliases')}</span><span className="mono">{(detail.barcode_aliases || []).join(', ') || '-'}</span>
+            <span className="detail-label">{t('items.description')}</span><span>{detail.description || '-'}</span>
+            <span className="detail-label">{t('items.active')}</span>
+            <span>{t(detail.is_active ? 'common.yes' : 'common.no')}</span>
           </div>
           {detail.preferred_bins && detail.preferred_bins.length > 0 && (
             <>
-              <div className="section-title">Preferred Bins</div>
+              <div className="section-title">{t('nav.preferredBins')}</div>
               <DataTable columns={[
-                { key: 'bin_code', label: 'Bin', mono: true },
-                { key: 'zone_name', label: 'Zone' },
-                { key: 'priority', label: 'Priority' },
+                { key: 'bin_code', labelKey: 'common.bin', mono: true },
+                { key: 'zone_name', labelKey: 'common.zone' },
+                { key: 'priority', labelKey: 'items.priority' },
               ]} data={detail.preferred_bins} />
             </>
           )}
           {detail.inventory && detail.inventory.length > 0 && (
             <>
-              <div className="section-title">Inventory locations</div>
+              <div className="section-title">{t('items.inventoryLocations')}</div>
               <DataTable columns={invCols} data={detail.inventory} />
             </>
           )}
@@ -321,19 +340,19 @@ export default function Items() {
       )}
 
       {showModal && (
-        <Modal title={editId ? 'Edit Item' : 'New Item'} onClose={() => setShowModal(false)}
+        <Modal title={t(editId ? 'items.editItem' : 'items.newItem')} onClose={() => setShowModal(false)}
           footer={
             <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
               <div style={{ display: 'flex', gap: 4 }}>
                 {editId && (
                   <button className="btn btn-sm" onClick={() => toggleArchive(form)}>
-                    {form.is_active ? 'Archive' : 'Restore'}
+                    {t(form.is_active ? 'items.archive' : 'items.restore')}
                   </button>
                 )}
               </div>
               <div style={{ display: 'flex', gap: 4 }}>
-                <button className="btn" onClick={() => setShowModal(false)}>Cancel</button>
-                <button className="btn btn-primary" onClick={save}>Save</button>
+                <button className="btn" onClick={() => setShowModal(false)}>{t('common.cancel')}</button>
+                <button className="btn btn-primary" onClick={save}>{t('common.save')}</button>
               </div>
             </div>
           }
@@ -341,114 +360,119 @@ export default function Items() {
           {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}
           <div className="form-row">
             <div className="form-group">
-              <label>SKU</label>
+              <label>{t('common.sku')}</label>
               <input className="form-input" value={form.sku || ''} onChange={(e) => setForm({ ...form, sku: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>UPC</label>
+              <label>{t('common.upc')}</label>
               <input className="form-input" value={form.upc || ''} onChange={(e) => setForm({ ...form, upc: e.target.value })} />
             </div>
           </div>
           <div className="form-group">
-            <label>Item Name</label>
+            <label>{t('common.itemName')}</label>
             <input className="form-input" value={form.item_name || ''} onChange={(e) => setForm({ ...form, item_name: e.target.value })} />
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Category</label>
+              <label>{t('items.category')}</label>
               <input className="form-input" value={form.category || ''} onChange={(e) => setForm({ ...form, category: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>3PL storage profile</label>
+              <label>{t('items.storageProfile')}</label>
               <select className="form-select" value={form.storage_profile || ''} onChange={(e) => setForm({ ...form, storage_profile: e.target.value })}>
-                <option value="">Chưa phân loại</option>
+                <option value="">{t('items.unclassified')}</option>
                 {STORAGE_PROFILES.map((profile) => (
-                  <option key={profile.value} value={profile.value}>{profile.label}</option>
+                  <option key={profile.value} value={profile.value}>{t(profile.labelKey)}</option>
                 ))}
               </select>
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Weight / pallet unit (kg)</label>
+              <label>{t('items.weightKg')}</label>
               <input className="form-input" type="number" min="0" step="0.001" value={form.weight_kg ?? ''} onChange={(e) => setForm({ ...form, weight_kg: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Default bin ID</label>
+              <label>{t('items.defaultBinId')}</label>
               <input className="form-input" type="number" min="1" value={form.default_bin_id ?? ''} onChange={(e) => setForm({ ...form, default_bin_id: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Length (cm)</label>
+              <label>{t('items.lengthCm')}</label>
               <input className="form-input" type="number" min="0" step="0.1" value={form.length_cm ?? ''} onChange={(e) => setForm({ ...form, length_cm: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Width (cm)</label>
+              <label>{t('items.widthCm')}</label>
               <input className="form-input" type="number" min="0" step="0.1" value={form.width_cm ?? ''} onChange={(e) => setForm({ ...form, width_cm: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Height (cm)</label>
+              <label>{t('items.heightCm')}</label>
               <input className="form-input" type="number" min="0" step="0.1" value={form.height_cm ?? ''} onChange={(e) => setForm({ ...form, height_cm: e.target.value })} />
             </div>
           </div>
           {form.length_cm && form.width_cm && form.height_cm && (
             <div className="settings-note" style={{ marginTop: -4, marginBottom: 12 }}>
-              CBM tính toán: {(Number(form.length_cm) * Number(form.width_cm) * Number(form.height_cm) / 1000000).toFixed(4)} m³
+              {t('items.cbm', {
+                value: (Number(form.length_cm) * Number(form.width_cm)
+                  * Number(form.height_cm) / 1000000).toFixed(4),
+              })}
             </div>
           )}
           <div className="form-row">
             <div className="form-group">
-              <label>Reorder point</label>
+              <label>{t('items.reorderPoint')}</label>
               <input className="form-input" type="number" min="0" value={form.reorder_point ?? 0} onChange={(e) => setForm({ ...form, reorder_point: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Reorder quantity</label>
+              <label>{t('items.reorderQty')}</label>
               <input className="form-input" type="number" min="0" value={form.reorder_qty ?? 0} onChange={(e) => setForm({ ...form, reorder_qty: e.target.value })} />
             </div>
           </div>
           <div className="form-row">
             <label className="checkbox-label">
               <input type="checkbox" checked={!!form.is_lot_tracked} onChange={(e) => setForm({ ...form, is_lot_tracked: e.target.checked })} />
-              Track lot & expiry (FIFO/FEFO)
+              {t('items.trackLot')}
             </label>
             <label className="checkbox-label">
               <input type="checkbox" checked={!!form.is_serial_tracked} onChange={(e) => setForm({ ...form, is_serial_tracked: e.target.checked })} />
-              Track serial number
+              {t('items.trackSerial')}
             </label>
           </div>
           <div className="form-group">
-            <label>Alternate barcodes <span className="settings-note">(one per line)</span></label>
+            <label>
+              {t('items.altBarcodes')}{' '}
+              <span className="settings-note">{t('items.onePerLine')}</span>
+            </label>
             <textarea className="form-input" rows="3" value={form.barcode_aliases_text || ''} onChange={(e) => setForm({ ...form, barcode_aliases_text: e.target.value })} />
           </div>
           <div className="form-group">
-            <label>Description / handling notes</label>
+            <label>{t('items.descriptionNotes')}</label>
             <textarea className="form-input" rows="3" value={form.description || ''} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </div>
         </Modal>
       )}
 
       {ownerForm && (
-        <Modal title={`Owner of ${ownerForm.sku}`} onClose={() => setOwnerForm(null)}
+        <Modal title={t('items.ownerOf', { sku: ownerForm.sku })} onClose={() => setOwnerForm(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setOwnerForm(null)}>Cancel</button>
-              <button className="btn btn-primary" onClick={saveOwner}>Save</button>
+              <button className="btn" onClick={() => setOwnerForm(null)}>{t('common.cancel')}</button>
+              <button className="btn btn-primary" onClick={saveOwner}>{t('common.save')}</button>
             </>
           }
         >
           {error && <div className="alert alert-error">{error}</div>}
           <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 12 }}>
-            This decides which customer sees this SKU&apos;s stock in the portal.
-            Re-pointing it moves that visibility from one customer to another.
+            {t('items.ownerHint')}
           </p>
           <div className="form-group">
-            <label htmlFor="item-owner">Owner</label>
+            <label htmlFor="item-owner">{t('items.owner')}</label>
             <select id="item-owner" className="form-input"
               value={ownerForm.owner_customer_id}
               onChange={(e) => setOwnerForm({ ...ownerForm, owner_customer_id: e.target.value })}
             >
-              <option value="">Own stock (no customer)</option>
+              <option value="">{t('items.ownStockNoCustomer')}</option>
               {customers.filter((c) => c.is_active).map((c) => (
                 <option key={c.customer_id} value={c.customer_id}>
                   {c.customer_code} &middot; {c.customer_name}
@@ -460,16 +484,16 @@ export default function Items() {
       )}
 
       {showDeleteConfirm && (
-        <Modal title="Delete Item" onClose={() => setShowDeleteConfirm(null)}
+        <Modal title={t('items.deleteItem')} onClose={() => setShowDeleteConfirm(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setShowDeleteConfirm(null)}>Cancel</button>
-              <button className="btn btn-danger" onClick={confirmDeleteItem}>Delete</button>
+              <button className="btn" onClick={() => setShowDeleteConfirm(null)}>{t('common.cancel')}</button>
+              <button className="btn btn-danger" onClick={confirmDeleteItem}>{t('common.delete')}</button>
             </>
           }
         >
-          <p style={{ fontSize: 14, marginBottom: 8 }}>Are you sure? This action cannot be undone.</p>
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>The item and all associated data will be permanently deleted.</p>
+          <p style={{ fontSize: 14, marginBottom: 8 }}>{t('common.areYouSure')}</p>
+          <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{t('items.deleteWarning')}</p>
         </Modal>
       )}
     </div>
