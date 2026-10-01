@@ -118,8 +118,14 @@ describe('message tables', () => {
       // for it on the floor.
       'warehouseSimulation.pallet',
     ]);
+    // A value made only of dotted slugs is a code sample shown as a
+    // placeholder -- `events.poll, snapshot.inventory`. It is the same
+    // in every language because it is not language. Matching on shape
+    // beats growing the list above by one entry per example.
+    const SLUG_LIST = /^[a-z0-9_.]+(?:,\s*[a-z0-9_.]+)*$/;
     const untranslated = Object.keys(en)
       .filter((k) => k in vi && !SAME_ON_PURPOSE.has(k))
+      .filter((k) => !SLUG_LIST.test(en[k]))
       .filter((k) => en[k] === vi[k] && /[a-z]{3}/.test(en[k]))
       .map((k) => `${k}: ${en[k]}`);
     expect(untranslated).toEqual([]);
