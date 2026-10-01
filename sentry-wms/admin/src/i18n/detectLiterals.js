@@ -109,7 +109,11 @@ function looksLikeCopy(s) {
   // the scan cut in half: `cents > 0 ? 'up' : cents < 0` reads as text
   // between the `>` and the `<`. Matching the ternary shape rather
   // than the token catches `? '▲'` as well as `? 'up'`.
-  const CODEISH = /[|&]{2}|=>|[{};]|\w\.\w|\?\?|\+\+|===|!==|\w\(|\)\s*[.=]|[?:]\s*'/;
+  // A semicolon reads as code when it ends the fragment or a statement
+  // follows it. Prose uses it mid-sentence in both languages, and
+  // treating every one as code hid three whole lines. `//` is a
+  // comment marker a joined line drags in; a URL is excluded above.
+  const CODEISH = /[|&]{2}|=>|[{}]|;\s*(?:$|\w+\s*[({=])|\/\/|\w\.\w|\?\?|\+\+|===|!==|\w\(|\)\s*[.=]|[?:]\s*'/;
   if (CODEISH.test(withoutPlaceholders)) return false;
   // A template that builds a class name or a DOM id, not a sentence:
   // `topbar-lang-btn${i}`, `col-${n}`, `modal modal-${size}`,
@@ -277,7 +281,7 @@ export function detectLiterals(source) {
       // Same for the value of a key that names a variant rather than
       // carrying text -- `{ type: 'error', message: 'Chọn một pallet' }`
       // has one string a user reads and one the code branches on.
-      const VARIANT_KEY = 'type|intent|kind|style|currency|month|day|hour|minute|second|weekday|year|timeZone|locale|era|dateStyle|timeStyle|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|fontFamily|textAlign|textTransform|flexDirection|justifyContent|alignItems|alignSelf|whiteSpace|overflow|overflowY|overflowX|cursor|position|display|q|className|active|per_page';
+      const VARIANT_KEY = '\\w*(?:State|Status|Kind|Type)|type|intent|kind|style|currency|month|day|hour|minute|second|weekday|year|timeZone|locale|era|dateStyle|timeStyle|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|fontFamily|textAlign|textTransform|flexDirection|justifyContent|alignItems|alignSelf|whiteSpace|overflow|overflowY|overflowX|cursor|position|display|q|className|active|per_page';
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*'[^']*'`, 'g'), '');
       // ...and their array form, e.g. `pageKeys: ['warehouses', 'bins']`.
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*\\[[^\\]]*\\]`, 'g'), '');

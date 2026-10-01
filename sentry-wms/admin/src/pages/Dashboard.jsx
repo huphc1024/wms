@@ -1297,7 +1297,7 @@ function LocalPickupEditModal({ so, canEditAll, onClose, onSaved }) {
     >
       {!editable && (
         <div className="form-error" style={{ marginBottom: 12 }}>
-          This order is {so.status}; editing it needs ADMIN or the so-full-edit override.
+          {t('dashboard.notEditableHint', { status: so.status })}
         </div>
       )}
       {error && <div className="form-error" style={{ marginBottom: 12 }}>{error}</div>}

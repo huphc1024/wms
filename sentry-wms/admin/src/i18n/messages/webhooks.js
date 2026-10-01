@@ -8,6 +8,7 @@
  */
 
 export const en = {
+  'webhooks.cacheNote': 'Server caches for 30s; switch windows to force a re-read.',
   'webhooks.completedFromOptional': 'Completed from (optional)',
   'webhooks.completedToOptional': 'Completed to (optional)',
   'webhooks.currentLag': 'Current lag (events)',
@@ -127,6 +128,7 @@ export const en = {
 };
 
 export const vi = {
+  'webhooks.cacheNote': 'Máy chủ đệm 30 giây; đổi khung thời gian để buộc đọc lại.',
   'webhooks.completedFromOptional': 'Hoàn tất từ (không bắt buộc)',
   'webhooks.completedToOptional': 'Hoàn tất đến (không bắt buộc)',
   'webhooks.currentLag': 'Độ trễ hiện tại (sự kiện)',

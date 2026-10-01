@@ -50,24 +50,24 @@ describe('Expiry dashboard', () => {
           bin_id: 4, quantity: 1, expiry_date: '2026-07-20',
         }] })
     ));
-    postMock.mockImplementation(() => ok({ message: 'Đã cập nhật' }));
+    postMock.mockImplementation(() => ok({ message: 'Updated' }));
   });
 
   it('renders KPI counts and expiry states', async () => {
     const view = renderPage();
     await view.findByText('PLT-11');
     expect(view.getByText('PLT-12')).toBeInTheDocument();
-    expect(view.getByText('Sắp hết hạn (14 ngày)')).toBeInTheDocument();
-    expect(view.getByText('Đã quá hạn')).toBeInTheDocument();
+    expect(view.getByText('Near expiry (14 days)')).toBeInTheDocument();
+    expect(view.getByText('Overdue')).toBeInTheDocument();
   });
 
   it('confirms and disposes selected pallets in bulk', async () => {
     const view = renderPage();
     await view.findByText('PLT-12');
-    fireEvent.click(view.getByRole('checkbox', { name: 'Chọn PLT-12' }));
-    fireEvent.click(view.getByRole('button', { name: 'Tiêu hủy đã chọn' }));
-    expect(view.getByText('Xác nhận tiêu hủy')).toBeInTheDocument();
-    fireEvent.click(view.getByRole('button', { name: 'Xác nhận' }));
+    fireEvent.click(view.getByRole('checkbox', { name: 'Select PLT-12' }));
+    fireEvent.click(view.getByRole('button', { name: 'Dispose of selected' }));
+    expect(view.getByText('Confirm disposal')).toBeInTheDocument();
+    fireEvent.click(view.getByRole('button', { name: 'Confirm' }));
 
     await waitFor(() => {
       expect(postMock).toHaveBeenCalledWith('/expiry/dispose', { pallet_ids: [12] });
@@ -77,12 +77,12 @@ describe('Expiry dashboard', () => {
   it('extends selected pallets with one bulk request', async () => {
     const view = renderPage();
     await view.findByText('PLT-11');
-    fireEvent.click(view.getByRole('checkbox', { name: 'Chọn PLT-11' }));
-    fireEvent.change(view.getByLabelText('Ngày hết hạn mới'), {
+    fireEvent.click(view.getByRole('checkbox', { name: 'Select PLT-11' }));
+    fireEvent.change(view.getByLabelText('New expiry date'), {
       target: { value: '2026-12-31' },
     });
-    fireEvent.click(view.getByRole('button', { name: 'Gia hạn đã chọn' }));
-    fireEvent.click(view.getByRole('button', { name: 'Gia hạn' }));
+    fireEvent.click(view.getByRole('button', { name: 'Extend selected' }));
+    fireEvent.click(view.getByRole('button', { name: 'Extend' }));
 
     await waitFor(() => {
       expect(postMock).toHaveBeenCalledWith('/expiry/extend', {

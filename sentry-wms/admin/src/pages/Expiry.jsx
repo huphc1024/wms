@@ -3,6 +3,8 @@ import PageHeader from '../components/PageHeader.jsx';
 import Modal from '../components/Modal.jsx';
 import { api } from '../api.js';
 import { useWarehouse } from '../warehouse.jsx';
+import { useLocale } from '../i18n/locale.jsx';
+import RichText from '../i18n/RichText.jsx';
 
 function daysUntil(dateValue) {
   if (!dateValue) return null;
@@ -13,16 +15,22 @@ function daysUntil(dateValue) {
 }
 
 function ExpiryBadge({ expiryDate }) {
+  const { t } = useLocale();
   const days = daysUntil(expiryDate);
   const expired = days < 0;
   return (
     <span className={`expiry-badge ${expired ? 'expiry-badge-danger' : 'expiry-badge-warning'}`}>
-      {expired ? `Quá hạn ${Math.abs(days)} ngày` : days === 0 ? 'Hết hạn hôm nay' : `Còn ${days} ngày`}
+      {expired
+        ? t('expiry.overdueDays', { days: Math.abs(days) })
+        : (days === 0
+          ? t('expiry.dueToday')
+          : t('expiry.daysLeft', { days }))}
     </span>
   );
 }
 
 export default function Expiry() {
+  const { t } = useLocale();
   const { warehouseId, warehouse } = useWarehouse();
   const [near, setNear] = useState([]);
   const [expired, setExpired] = useState([]);
@@ -110,7 +118,7 @@ export default function Expiry() {
         throw new Error(body?.error || 'Thao tác không thành công');
       }
       const body = await response.json();
-      setNotice({ type: 'success', message: body.message || 'Đã cập nhật' });
+      setNotice({ type: 'success', message: body.message || t('expiry.updated') });
       setSelected(new Set());
       setExtendDate('');
       await load();
@@ -123,11 +131,11 @@ export default function Expiry() {
 
   function requestExtend() {
     if (!selected.size) {
-      setNotice({ type: 'error', message: 'Chọn ít nhất một pallet để gia hạn.' });
+      setNotice({ type: 'error', message: t('expiry.pickAtLeastOne') });
       return;
     }
     if (!extendDate) {
-      setNotice({ type: 'error', message: 'Chọn ngày hết hạn mới.' });
+      setNotice({ type: 'error', message: t('expiry.pickNewDate') });
       return;
     }
     setConfirmAction('extend');
@@ -135,34 +143,34 @@ export default function Expiry() {
 
   return (
     <div className="expiry-page">
-      <PageHeader title="Quản lý hạn sử dụng">
+      <PageHeader title={t('nav.expiry')}>
         <button className="btn" onClick={load} disabled={loading}>
-          {loading ? 'Đang tải…' : 'Làm mới'}
+          {t(loading ? 'common.loading' : 'common.refresh')}
         </button>
         <button className="btn btn-danger" onClick={() => setConfirmAction('policy')} disabled={loading || !warehouseId}>
-          Chạy chính sách xử lý
+          {t('expiry.runPolicy')}
         </button>
       </PageHeader>
 
       {!warehouseId ? (
-        <div className="expiry-empty">Chọn kho ở thanh điều hướng để xem dữ liệu.</div>
+        <div className="expiry-empty">{t('expiry.pickWarehouse')}</div>
       ) : (
         <>
-          <div className="expiry-summary" aria-label="Tổng quan hạn sử dụng">
+          <div className="expiry-summary" aria-label={t('expiry.summaryLabel')}>
             <div className="expiry-stat">
-              <span>Kho đang xem</span>
+              <span>{t('expiry.currentWarehouse')}</span>
               <strong>{warehouse?.warehouse_code || `#${warehouseId}`}</strong>
             </div>
             <div className="expiry-stat expiry-stat-warning">
-              <span>Sắp hết hạn (14 ngày)</span>
+              <span>{t('expiry.nearExpiry')}</span>
               <strong>{near.length}</strong>
             </div>
             <div className="expiry-stat expiry-stat-danger">
-              <span>Đã quá hạn</span>
+              <span>{t('expiry.overdue')}</span>
               <strong>{expired.length}</strong>
             </div>
             <div className="expiry-stat">
-              <span>Đang chọn</span>
+              <span>{t('expiry.selected')}</span>
               <strong>{selected.size}</strong>
             </div>
           </div>
@@ -175,11 +183,15 @@ export default function Expiry() {
 
           <div className="expiry-toolbar">
             <div>
-              <strong>{selected.size ? `${selected.size} pallet đã chọn` : 'Chọn pallet để thao tác hàng loạt'}</strong>
-              <span>Gia hạn đồng bộ ngày trên pallet và tồn kho.</span>
+              <strong>
+                {selected.size
+                  ? t('expiry.nSelected', { n: selected.size })
+                  : t('expiry.pickForBulk')}
+              </strong>
+              <span>{t('expiry.extendSyncNote')}</span>
             </div>
             <label className="expiry-date-field">
-              <span>Ngày hết hạn mới</span>
+              <span>{t('expiry.newExpiryDate')}</span>
               <input
                 className="form-input"
                 type="date"
@@ -189,27 +201,27 @@ export default function Expiry() {
               />
             </label>
             <button className="btn" onClick={requestExtend} disabled={loading || !selected.size}>
-              Gia hạn đã chọn
+              {t('expiry.extendSelected')}
             </button>
             <button
               className="btn btn-danger"
               onClick={() => setConfirmAction('dispose')}
               disabled={loading || !selected.size}
             >
-              Tiêu hủy đã chọn
+              {t('expiry.disposeSelected')}
             </button>
           </div>
 
           <div className="expiry-table-card">
             <div className="expiry-table-heading">
               <div>
-                <h2>Pallet cần xử lý</h2>
-                <p>FEFO ưu tiên ngày gần nhất; hàng quá hạn không được cấp phát.</p>
+                <h2>{t('expiry.palletsToHandle')}</h2>
+                <p>{t('expiry.fefoNote')}</p>
               </div>
               <span>{rows.length} pallet</span>
             </div>
             {rows.length === 0 && !loading ? (
-              <div className="expiry-empty">Không có pallet sắp hết hạn hoặc quá hạn.</div>
+              <div className="expiry-empty">{t('expiry.none')}</div>
             ) : (
               <div className="expiry-table-scroll">
                 <table className="data-table expiry-table">
@@ -218,17 +230,17 @@ export default function Expiry() {
                       <th className="expiry-check-cell">
                         <input
                           type="checkbox"
-                          aria-label="Chọn tất cả pallet"
+                          aria-label={t('expiry.selectAll')}
                           checked={allSelected}
                           onChange={toggleAll}
                         />
                       </th>
-                      <th>Pallet</th>
-                      <th>SKU</th>
-                      <th>Bin</th>
-                      <th>SL</th>
-                      <th>Ngày hết hạn</th>
-                      <th>Trạng thái</th>
+                      <th>{t('warehouseSimulation.pallet')}</th>
+                      <th>{t('common.sku')}</th>
+                      <th>{t('common.bin')}</th>
+                      <th>{t('common.qty')}</th>
+                      <th>{t('expiry.expiryDate')}</th>
+                      <th>{t('common.status')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -237,7 +249,9 @@ export default function Expiry() {
                         <td className="expiry-check-cell">
                           <input
                             type="checkbox"
-                            aria-label={`Chọn ${row.pallet_code || row.pallet_id}`}
+                            aria-label={t('expiry.selectPallet', {
+                              code: row.pallet_code || row.pallet_id,
+                            })}
                             checked={selected.has(row.pallet_id)}
                             onChange={() => toggleSelect(row.pallet_id)}
                           />
@@ -262,32 +276,44 @@ export default function Expiry() {
         <Modal
           title={
             confirmAction === 'dispose'
-              ? 'Xác nhận tiêu hủy'
+              ? t('expiry.confirmDispose')
               : confirmAction === 'extend'
-                ? 'Xác nhận gia hạn'
-                : 'Chạy chính sách hết hạn'
+                ? t('expiry.confirmExtend')
+                : t('expiry.runPolicyTitle')
           }
           onClose={() => setConfirmAction(null)}
           footer={
             <>
-              <button className="btn" onClick={() => setConfirmAction(null)}>Hủy</button>
+              <button className="btn" onClick={() => setConfirmAction(null)}>{t('common.cancel')}</button>
               <button
                 className={confirmAction === 'extend' ? 'btn btn-primary' : 'btn btn-danger'}
                 onClick={executeAction}
               >
-                {confirmAction === 'extend' ? 'Gia hạn' : 'Xác nhận'}
+                {t(confirmAction === 'extend' ? 'expiry.extend' : 'common.confirm')}
               </button>
             </>
           }
         >
           {confirmAction === 'dispose' && (
-            <p>Tiêu hủy vĩnh viễn {selected.size} pallet đã chọn và ghi nhận phí tiêu hủy nếu có. Không thể hoàn tác.</p>
+            <p>{t('expiry.disposeExplain', { n: selected.size })}</p>
           )}
           {confirmAction === 'extend' && (
-            <p>Đặt ngày hết hạn mới thành <strong>{extendDate}</strong> cho {selected.size} pallet và tồn kho liên quan.</p>
+            <p>
+              <RichText
+                text={t('expiry.extendExplain', { n: selected.size })}
+                values={{ date: <strong>{extendDate}</strong> }}
+              />
+            </p>
           )}
           {confirmAction === 'policy' && (
-            <p>Chạy quy trình cách ly và tự động tiêu hủy theo cấu hình cho kho <strong>{warehouse?.warehouse_code || warehouseId}</strong>.</p>
+            <p>
+              <RichText
+                text={t('expiry.policyExplain')}
+                values={{
+                  warehouse: <strong>{warehouse?.warehouse_code || warehouseId}</strong>,
+                }}
+              />
+            </p>
           )}
         </Modal>
       )}

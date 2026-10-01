@@ -714,7 +714,7 @@ function StatsPanel({ subscription, onClose }) {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
         <div style={{ fontSize: 12, color: 'var(--text-secondary)' }}>
-          Server caches for 30s; switch windows to force a re-read.
+          {t('webhooks.cacheNote')}
         </div>
         <div style={{ display: 'flex', gap: 4 }}>
           {STATS_WINDOW_OPTIONS.map((w) => (

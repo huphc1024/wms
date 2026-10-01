@@ -3,6 +3,7 @@
  */
 
 export const en = {
+  'dashboard.notEditableHint': 'This order is {status}; editing it needs ADMIN or the so-full-edit override.',
   'dashboard.channelShipToday': '{channel} - orders that need to ship today',
   'dashboard.allStatuses': 'All statuses',
   'dashboard.caughtUp': 'caught up',
@@ -91,6 +92,7 @@ export const en = {
 };
 
 export const vi = {
+  'dashboard.notEditableHint': 'Đơn này đang ở {status}; muốn sửa cần quyền ADMIN hoặc so-full-edit.',
   'dashboard.channelShipToday': '{channel} — đơn phải giao hôm nay',
   'dashboard.allStatuses': 'Mọi trạng thái',
   'dashboard.caughtUp': 'đã xong hết',
