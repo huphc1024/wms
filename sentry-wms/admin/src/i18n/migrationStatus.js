@@ -16,15 +16,6 @@
  */
 
 export const UNCONVERTED = [
-  { file: 'pages/CycleCountApproval.jsx', routes: ['/count-approvals'] },
-  { file: 'pages/Data.jsx', routes: ['/data'] },
-  { file: 'pages/Imports.jsx', routes: ['/imports'] },
-  { file: 'pages/Integrations.jsx', routes: ['/integrations'] },
-  { file: 'pages/PickingBatches.jsx', routes: ['/picking-batches'] },
-  { file: 'pages/PickingTickets.jsx', routes: ['/picking-tickets'] },
-  { file: 'pages/PutAway.jsx', routes: ['/putaway'] },
-  { file: 'pages/Refunds.jsx', routes: ['/returns/refunds'] },
-  { file: 'pages/Returns.jsx', routes: ['/returns'] },
 ];
 
 /** Routes still covered by the DOM sweep. */

@@ -3,10 +3,10 @@ import { useAuth } from '../auth.jsx';
 import { useLocale } from '../i18n/locale.jsx';
 
 const TABS = [
-  { to: 'warehouses', labelKey: 'nav.warehouses', label: 'Warehouses', pageKey: 'warehouses' },
-  { to: 'bins', labelKey: 'nav.bins', label: 'Bins', pageKey: 'bins' },
-  { to: 'zones', labelKey: 'nav.zones', label: 'Zones', pageKey: 'zones' },
-  { to: 'preferred-bins', labelKey: 'nav.preferredBins', label: 'Preferred Bins', pageKey: 'preferred-bins' },
+  { to: 'warehouses', labelKey: 'nav.warehouses', pageKey: 'warehouses' },
+  { to: 'bins', labelKey: 'nav.bins', pageKey: 'bins' },
+  { to: 'zones', labelKey: 'nav.zones', pageKey: 'zones' },
+  { to: 'preferred-bins', labelKey: 'nav.preferredBins', pageKey: 'preferred-bins' },
 ];
 
 export default function Data() {
@@ -42,7 +42,7 @@ export default function Data() {
               `data-tab${isActive ? ' active' : ''}`
             }
           >
-            {t(tab.labelKey, tab.label)}
+            {t(tab.labelKey)}
           </NavLink>
         ))}
       </div>

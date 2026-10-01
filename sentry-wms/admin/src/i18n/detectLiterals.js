@@ -165,7 +165,7 @@ const COMMENT = /^\s*(\{?\/\*|\*|\/\/)/;
  *
  *   const kind = 'shrink'; // i18n-ignore
  */
-const IGNORE = /\/\/\s*i18n-ignore|\/\*\s*i18n-ignore\s*\*\//;
+const IGNORE = /\/\/\s*i18n-ignore|\/\*\s*i18n-ignore[^*]*\*\//;
 
 /**
  * A download filename is built out of a template exactly the way a
@@ -173,6 +173,9 @@ const IGNORE = /\/\/\s*i18n-ignore|\/\*\s*i18n-ignore\s*\*\//;
  * from copy -- the separators run together where the values were.
  */
 const FILENAME_ASSIGN = /\.\bdownload\s*=/;
+
+/** ...and a template that ends in a file extension is one too. */
+const FILENAME_SHAPE = /\.(?:csv|json|pdf|txt|xlsx|png|zip)$/i;
 
 /**
  * @param {string} source  file contents
@@ -269,6 +272,10 @@ export function detectLiterals(source) {
 
     for (const m of own2.matchAll(/\{[^{}]*\}/g)) {
       let expr = m[0];
+      // `${...}` is a hole in a template literal, not a JSX container.
+      // Rule 4 owns templates, and a class built from one --
+      // `data-tab${isActive ? ' active' : ''}` -- read as copy here.
+      if (own2[m.index - 1] === '$') continue;
       // `value={form.x || 'new'}` picks a stored value, never a label.
       // The attribute name sits outside the braces, so it has to be
       // read from what precedes the match.
@@ -303,7 +310,7 @@ export function detectLiterals(source) {
       // A default in a destructured parameter list --
       // `function Editor({ listIdPrefix = 'order' })`. Object literals
       // in JSX assign with `:`, never `=`, so this cannot swallow copy.
-      expr = expr.replace(/\b\w+\s*=\s*'[^']*'/g, '');
+      expr = expr.replace(/\b\w+(\[[^\]]*\])?\s*=\s*'[^']*'/g, '');
 
       for (const s of expr.matchAll(/'([^']{2,})'/g)) add(s[1], 'jsx-expr');
     }
@@ -358,6 +365,7 @@ export function detectLiterals(source) {
     if (!NOT_COPY.test(own2)) {
       for (const m of own2.matchAll(/`([^`]*\$\{[^`]*)`/g)) {
         const text = m[1].replace(/\$\{[^}]*\}/g, '{}');
+        if (FILENAME_SHAPE.test(text)) continue;
         add(text, 'template');
       }
     }
