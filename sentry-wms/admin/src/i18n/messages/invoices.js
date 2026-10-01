@@ -3,6 +3,7 @@
  */
 
 export const en = {
+  'invoices.contractPeriodHint': 'Picking a contract fills the period from its cycle (monthly / weekly). The system gathers the unbilled charges in that period.',
   'invoices.contractLine': 'Contract: {number}',
   'invoices.create': 'Create invoice',
   'invoices.customerAndPeriodRequired': 'Customer and billing period are required',
@@ -35,6 +36,7 @@ export const en = {
 };
 
 export const vi = {
+  'invoices.contractPeriodHint': 'Chọn hợp đồng sẽ tự điền kỳ theo chu kỳ (tháng / tuần). Hệ thống gom phí chưa xuất trong kỳ.',
   'invoices.contractLine': 'Hợp đồng: {number}',
   'invoices.create': 'Tạo hóa đơn',
   'invoices.customerAndPeriodRequired': 'Khách hàng và kỳ tính phí là bắt buộc',

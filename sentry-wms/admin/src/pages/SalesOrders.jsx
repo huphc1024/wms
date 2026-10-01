@@ -1732,7 +1732,7 @@ export default function SalesOrders() {
                   {willUnpack && (
                     <li>
                       <strong>{t('salesOrders.unpack')}</strong> {t('salesOrders.unpackDetail')}
-                      No inventory moves (pack does not touch bin stock).
+                      {t('salesOrders.unpackNoMoves')}
                     </li>
                   )}
                 </ul>

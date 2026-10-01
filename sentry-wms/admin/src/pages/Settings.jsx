@@ -4,8 +4,11 @@ import { useWarehouse } from '../warehouse.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Modal from '../components/Modal.jsx';
 import { useDirtyFormGuard } from '../hooks/useDirtyFormGuard.js';
+import { useLocale } from '../i18n/locale.jsx';
+import RichText from '../i18n/RichText.jsx';
 
 export default function Settings() {
+  const { t } = useLocale();
   const { warehouseId } = useWarehouse();
   const [warehouse, setWarehouse] = useState(null);
   const [whForm, setWhForm] = useState({});
@@ -164,34 +167,34 @@ export default function Settings() {
 
   return (
     <div>
-      <PageHeader title="Settings" />
+      <PageHeader title={t('nav.settings')} />
 
       {/* Warehouse config */}
       <div className="settings-section">
-        <h3>Warehouse</h3>
+        <h3>{t('common.warehouse')}</h3>
         {warehouse && !editingWh && (
           <div>
             <div className="detail-grid" style={{ marginBottom: 12 }}>
-              <span className="detail-label">Name</span><span>{warehouse.warehouse_name}</span>
-              <span className="detail-label">Code</span><span className="mono">{warehouse.warehouse_code}</span>
-              <span className="detail-label">Address</span><span>{warehouse.address || '-'}</span>
+              <span className="detail-label">{t('common.name')}</span><span>{warehouse.warehouse_name}</span>
+              <span className="detail-label">{t('bins.code')}</span><span className="mono">{warehouse.warehouse_code}</span>
+              <span className="detail-label">{t('warehouses.address')}</span><span>{warehouse.address || '-'}</span>
             </div>
-            <button className="btn btn-sm" onClick={() => setEditingWh(true)}>Edit</button>
+            <button className="btn btn-sm" onClick={() => setEditingWh(true)}>{t('common.edit')}</button>
           </div>
         )}
         {editingWh && (
           <div>
             <div className="form-group">
-              <label>Name</label>
+              <label>{t('common.name')}</label>
               <input className="form-input" value={whForm.warehouse_name || ''} onChange={(e) => setWhForm({ ...whForm, warehouse_name: e.target.value })} />
             </div>
             <div className="form-group">
-              <label>Address</label>
+              <label>{t('warehouses.address')}</label>
               <input className="form-input" value={whForm.address || ''} onChange={(e) => setWhForm({ ...whForm, address: e.target.value })} />
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn" onClick={() => setEditingWh(false)}>Cancel</button>
-              <button className="btn btn-primary" onClick={saveWarehouse}>Save</button>
+              <button className="btn" onClick={() => setEditingWh(false)}>{t('common.cancel')}</button>
+              <button className="btn btn-primary" onClick={saveWarehouse}>{t('common.save')}</button>
             </div>
           </div>
         )}
@@ -199,7 +202,7 @@ export default function Settings() {
 
       {/* Fulfillment Workflow */}
       <div className="settings-section">
-        <h3>Fulfillment Workflow</h3>
+        <h3>{t('settings.fulfillmentWorkflow')}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -207,25 +210,25 @@ export default function Settings() {
               checked={toBool(draftSettings.require_packing_before_shipping)}
               onChange={(e) => updateDraft('require_packing_before_shipping', String(e.target.checked))}
             />
-            Require packing before shipping
+            {t('settings.requirePacking')}
           </label>
         </div>
-        <p className="settings-note">When enabled, orders must be packed before they can be shipped. When disabled, picked orders can be shipped directly.</p>
+        <p className="settings-note">{t('settings.requirePackingNote')}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', marginTop: 8 }}>
-          <label style={{ fontSize: 13, whiteSpace: 'nowrap' }}>Default Receiving Bin</label>
+          <label style={{ fontSize: 13, whiteSpace: 'nowrap' }}>{t('settings.defaultReceivingBin')}</label>
           <select
             className="form-select"
             style={{ width: 200 }}
             value={draftSettings.default_receiving_bin || ''}
             onChange={(e) => updateDraft('default_receiving_bin', e.target.value)}
           >
-            <option value="">Select bin...</option>
+            <option value="">{t('settings.selectBin')}</option>
             {receivingBins.map((b) => (
               <option key={b.bin_id} value={String(b.bin_id)}>{b.bin_code}</option>
             ))}
           </select>
         </div>
-        <p className="settings-note">The default bin where received items are staged. Mobile users can override this per session.</p>
+        <p className="settings-note">{t('settings.defaultReceivingBinNote')}</p>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0', marginTop: 8 }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -233,15 +236,15 @@ export default function Settings() {
               checked={toBool(draftSettings.allow_over_receiving)}
               onChange={(e) => updateDraft('allow_over_receiving', String(e.target.checked))}
             />
-            Allow over-receiving
+            {t('settings.allowOverReceiving')}
           </label>
         </div>
-        <p className="settings-note">When enabled, users can receive more than the PO quantity (with a warning). When disabled, over-receiving is blocked.</p>
+        <p className="settings-note">{t('settings.allowOverReceivingNote')}</p>
       </div>
 
       {/* Mobile App Settings */}
       <div className="settings-section">
-        <h3>Mobile App</h3>
+        <h3>{t('settings.mobileApp')}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -249,15 +252,15 @@ export default function Settings() {
               checked={toBool(draftSettings.count_show_expected)}
               onChange={(e) => updateDraft('count_show_expected', String(e.target.checked))}
             />
-            Show expected quantities during cycle counts
+            {t('settings.showExpected')}
           </label>
         </div>
-        <p className="settings-note">When disabled, counters won't see expected quantities - useful for blind counts.</p>
+        <p className="settings-note">{t('settings.showExpectedNote')}</p>
       </div>
 
       {/* Inventory */}
       <div className="settings-section">
-        <h3>Inventory</h3>
+        <h3>{t('nav.inventory')}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -265,14 +268,14 @@ export default function Settings() {
               checked={toBool(draftSettings.require_count_approval_separation)}
               onChange={(e) => updateDraft('require_count_approval_separation', String(e.target.checked))}
             />
-            Require separate approver for cycle count adjustments
+            {t('settings.separateApprover')}
           </label>
         </div>
-        <p className="settings-note">When enabled, the admin who performed a cycle count cannot approve the resulting adjustments. A different admin must review and approve.</p>
+        <p className="settings-note">{t('settings.separateApproverNote')}</p>
       </div>
 
       <div className="settings-section">
-        <h3>POS</h3>
+        <h3>{t('settings.section.pos')}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -280,14 +283,14 @@ export default function Settings() {
               checked={toBool(draftSettings.pos_activity_enabled)}
               onChange={(e) => updateDraft('pos_activity_enabled', String(e.target.checked))}
             />
-            Show the POS Activity dashboard
+            {t('settings.showPosDashboard')}
           </label>
         </div>
-        <p className="settings-note">Adds a POS Activity tab to the Outbound nav with point-of-sale order activity and daily KPIs. Off by default; enable it for deployments that use the POS checkout surface.</p>
+        <p className="settings-note">{t('settings.showPosDashboardNote')}</p>
       </div>
 
       <div className="settings-section">
-        <h3>Fraud Review</h3>
+        <h3>{t('fraud.title')}</h3>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 0' }}>
           <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 13 }}>
             <input
@@ -295,21 +298,19 @@ export default function Settings() {
               checked={toBool(draftSettings.fraud_review_billing_shipping)}
               onChange={(e) => updateDraft('fraud_review_billing_shipping', String(e.target.checked))}
             />
-            Auto-flag orders where billing and shipping addresses differ
+            {t('settings.autoFlagAddressMismatch')}
           </label>
         </div>
-        <p className="settings-note">One built-in heuristic for the Outbound &gt; Fraud queue: when on, an inbound order whose billing and shipping addresses diverge (street / city / state / postal, both sides populated) lands in FRAUD_REVIEW and is held out of picking until a CSR clears it. Off by default. A CSR can always flag or clear an order manually regardless of this setting.</p>
+        <p className="settings-note">{t('settings.autoFlagNote')}</p>
       </div>
 
       <div className="settings-section">
-        <h3>Marketplace Health</h3>
+        <h3>{t('dashboard.marketplaceHealth')}</h3>
         <p className="settings-note">
-          Channels shown on the Dashboard &gt; Marketplace Health view. Origin is
-          matched verbatim against each sales order's <code>order_origin</code>
-          value (the label the inbound channel mapping writes, or
-          &quot;Phone Order&quot; for POS phone orders); Label is the display name
-          on the bubble. With no channels configured the view shows nothing -- add
-          one row per channel you want a health bubble for.
+          <RichText
+            text={t('settings.marketplaceNote')}
+            values={{ field: <code>order_origin</code> }}
+          />
         </p>
         {bubbleRows().map((b, i) => (
           <div key={i} style={{ display: 'flex', gap: 8, padding: '4px 0', maxWidth: 560, alignItems: 'center' }}>
@@ -318,36 +319,35 @@ export default function Settings() {
               style={{ flex: 1 }}
               value={b.origin || ''}
               onChange={(e) => updateBubble(i, 'origin', e.target.value)}
-              placeholder="order_origin value (e.g. AMAZON)"
+              placeholder={t('settings.originPlaceholder')}
             />
             <input
               className="form-input"
               style={{ flex: 1 }}
               value={b.label || ''}
               onChange={(e) => updateBubble(i, 'label', e.target.value)}
-              placeholder="Display label (e.g. Amazon)"
+              placeholder={t('settings.labelPlaceholder')}
             />
             <button type="button" className="btn btn-secondary" onClick={() => removeBubble(i)}>
-              Remove
+              {t('settings.remove')}
             </button>
           </div>
         ))}
         <div style={{ padding: '8px 0' }}>
           <button type="button" className="btn btn-secondary" onClick={addBubble}>
-            Add channel
+            {t('settings.addChannel')}
           </button>
         </div>
       </div>
 
       {/* Picking Ticket branding */}
       <div className="settings-section">
-        <h3>Picking Ticket</h3>
+        <h3>{t('settings.pickingTicket')}</h3>
         <p className="settings-note">
-          Branding for the printable packing slip (Outbound &gt; Picking Tickets).
-          All fields are optional; leave them blank for a clean, unbranded slip.
+          {t('settings.brandingNote')}
         </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 0', maxWidth: 480 }}>
-          <label style={{ fontSize: 13 }}>Company name</label>
+          <label style={{ fontSize: 13 }}>{t('settings.companyName')}</label>
           <input
             className="form-input"
             value={draftSettings.picking_ticket_company_name || ''}
@@ -356,7 +356,7 @@ export default function Settings() {
           />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 0', maxWidth: 480 }}>
-          <label style={{ fontSize: 13 }}>Company address</label>
+          <label style={{ fontSize: 13 }}>{t('settings.companyAddress')}</label>
           <textarea
             className="form-input"
             rows={4}
@@ -366,17 +366,17 @@ export default function Settings() {
           />
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 0', maxWidth: 480 }}>
-          <label style={{ fontSize: 13 }}>Logo URL</label>
+          <label style={{ fontSize: 13 }}>{t('settings.logoUrl')}</label>
           <input
             className="form-input"
             value={draftSettings.picking_ticket_logo_url || ''}
             onChange={(e) => updateDraft('picking_ticket_logo_url', e.target.value)}
-            placeholder="/picking-tickets/logo.png or https://..."
+            placeholder={t('settings.logoPlaceholder')}
           />
-          <p className="settings-note">Path or URL to a logo image shown in the slip header. Blank hides it.</p>
+          <p className="settings-note">{t('settings.logoNote')}</p>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 0', maxWidth: 480 }}>
-          <label style={{ fontSize: 13 }}>Returns text</label>
+          <label style={{ fontSize: 13 }}>{t('settings.returnsText')}</label>
           <textarea
             className="form-input"
             rows={3}
@@ -390,19 +390,19 @@ export default function Settings() {
       {/* Save button */}
       <div className="settings-section" style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
         <button className="btn btn-primary" onClick={saveSettings} disabled={!hasUnsavedChanges || settingsSaving}>
-          {settingsSaving ? 'Saving...' : 'Save Settings'}
+          {t(settingsSaving ? 'common.saving' : 'settings.saveSettings')}
         </button>
-        {hasUnsavedChanges && <span style={{ fontSize: 12, color: 'var(--copper)' }}>Unsaved changes</span>}
+        {hasUnsavedChanges && <span style={{ fontSize: 12, color: 'var(--copper)' }}>{t('settings.unsavedChanges')}</span>}
         {settingsSuccess && <span style={{ fontSize: 12, color: 'var(--success)' }}>{settingsSuccess}</span>}
         {settingsError && <span style={{ fontSize: 12, color: 'var(--danger)' }}>{settingsError}</span>}
       </div>
 
       {/* About */}
       <div className="settings-section">
-        <h3>About</h3>
+        <h3>{t('settings.about')}</h3>
         <div className="detail-grid">
-          <span className="detail-label">Version</span><span className="mono">1.29.1</span>
-          <span className="detail-label">Repository</span><span><a href="https://github.com/hightower-systems/sentry-wms" target="_blank" rel="noopener noreferrer">github.com/hightower-systems/sentry-wms</a></span>
+          <span className="detail-label">{t('settings.version')}</span><span className="mono">1.29.1</span>
+          <span className="detail-label">{t('settings.repository')}</span><span><a href="https://github.com/hightower-systems/sentry-wms" target="_blank" rel="noopener noreferrer">github.com/hightower-systems/sentry-wms</a></span>
         </div>
       </div>
 

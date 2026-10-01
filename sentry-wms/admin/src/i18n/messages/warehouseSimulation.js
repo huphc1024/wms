@@ -3,6 +3,7 @@
  */
 
 export const en = {
+  'warehouseSimulation.noPalletHint': 'No pallet picked — incoming stock goes to the shared bin (no LPN yet). Pick an empty pallet, or attach one later.',
   'warehouseSimulation.addLevel': '+ Add level',
   'warehouseSimulation.addLevelTitle': 'Add level — {rack}',
   'warehouseSimulation.addPalletHint': 'Leave the SKU and quantity blank to print a QR label now and move stock in later.',
@@ -134,6 +135,7 @@ export const en = {
 };
 
 export const vi = {
+  'warehouseSimulation.noPalletHint': 'Không chọn pallet — hàng nhập sẽ vào ô chung (chưa gắn LPN). Chọn pallet trống hoặc dùng Gắn pallet sau.',
   'warehouseSimulation.addLevel': '+ Thêm tầng',
   'warehouseSimulation.addLevelTitle': 'Thêm tầng — {rack}',
   'warehouseSimulation.addPalletHint': 'Để trống SKU/số lượng nếu chỉ cần tạo nhãn QR trước, rồi nhập hàng sau.',

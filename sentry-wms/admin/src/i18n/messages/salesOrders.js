@@ -3,6 +3,7 @@
  */
 
 export const en = {
+  'salesOrders.unpackNoMoves': 'No inventory moves (pack does not touch bin stock).',
   'salesOrders.addBin': '+ bin',
   'salesOrders.addLine': 'Add Line',
   'salesOrders.adding': 'Adding...',
@@ -114,6 +115,7 @@ export const en = {
 };
 
 export const vi = {
+  'salesOrders.unpackNoMoves': 'Không phát sinh dịch chuyển tồn (đóng gói không động tới hàng trong ô).',
   'salesOrders.addBin': '+ ô',
   'salesOrders.addLine': 'Thêm dòng',
   'salesOrders.adding': 'Đang thêm…',

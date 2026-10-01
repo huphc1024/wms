@@ -1244,7 +1244,7 @@ export default function WarehouseSimulation() {
             )}
             {!selectedPallet && (
               <p className="sim2-empty-hint" style={{ marginTop: 0 }}>
-                Không chọn pallet — hàng nhập sẽ vào ô chung (chưa gắn LPN). Chọn pallet trống hoặc dùng Gắn pallet sau.
+                {t('warehouseSimulation.noPalletHint')}
               </p>
             )}
             <div className="sim-slot-section">

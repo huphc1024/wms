@@ -309,7 +309,7 @@ export default function Invoices() {
             </div>
           </div>
           <div className="alert alert-info">
-            Chọn hợp đồng sẽ tự điền kỳ theo chu kỳ (tháng / tuần). Hệ thống gom phí chưa xuất trong kỳ.
+            {t('invoices.contractPeriodHint')}
           </div>
           <div className="form-group">
             <label htmlFor="invoice-notes">{t('common.notes')}</label>

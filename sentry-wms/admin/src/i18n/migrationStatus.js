@@ -33,7 +33,6 @@ export const UNCONVERTED = [
   { file: 'pages/RateCards.jsx', routes: ['/rate-cards'] },
   { file: 'pages/Refunds.jsx', routes: ['/returns/refunds'] },
   { file: 'pages/Returns.jsx', routes: ['/returns'] },
-  { file: 'pages/Settings.jsx', routes: ['/settings'] },
   { file: 'pages/VehicleMovements.jsx', routes: ['/vehicle-movements'] },
   { file: 'pages/Zones.jsx', routes: ['/data/zones'] },
 ];

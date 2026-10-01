@@ -116,7 +116,10 @@ function looksLikeCopy(s) {
   // follows it. Prose uses it mid-sentence in both languages, and
   // treating every one as code hid three whole lines. `//` is a
   // comment marker a joined line drags in; a URL is excluded above.
-  const CODEISH = /[|&]{2}|=>|[{}]|;\s*(?:$|\w+\s*[({=])|\/\/|\w\.\w|\?\?|\+\+|===|!==|\w\(|\)\s*[.=]|[?:]\s*'/;
+  // `).` is a method chain only when a name follows the dot. In prose
+  // it is a bracket closing before a full stop -- `(with a warning).`
+  // -- which hid an entire settings note.
+  const CODEISH = /[|&]{2}|=>|[{}]|;\s*(?:$|\w+\s*[({=])|\/\/|\w\.\w|\?\?|\+\+|===|!==|\w\(|\)\s*\.\w|\)\s*=|[?:]\s*'/;
   if (CODEISH.test(withoutPlaceholders)) return false;
   // A template that builds a class name or a DOM id, not a sentence:
   // `topbar-lang-btn${i}`, `col-${n}`, `modal modal-${size}`,
