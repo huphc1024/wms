@@ -287,7 +287,7 @@ export function detectLiterals(source) {
       // Same for the value of a key that names a variant rather than
       // carrying text -- `{ type: 'error', message: 'Chọn một pallet' }`
       // has one string a user reads and one the code branches on.
-      const VARIANT_KEY = '\\w*(?:State|Status|Kind|Type)|type|intent|kind|style|currency|month|day|hour|minute|second|weekday|year|timeZone|locale|era|dateStyle|timeStyle|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|fontFamily|textAlign|textTransform|flexDirection|justifyContent|alignItems|alignSelf|whiteSpace|overflow|overflowY|overflowX|cursor|position|display|q|className|active|per_page';
+      const VARIANT_KEY = '\\w*(?:[Ss]tate|[Ss]tatus|[Kk]ind|[Tt]ype)|type|intent|kind|style|currency|month|day|hour|minute|second|weekday|year|timeZone|locale|era|dateStyle|timeStyle|status|variant|severity|level|tone|mode|role|key|name|id|field|direction|align|size|color|colour|pageKey|pageKeys|labelKey|titleKey|to|path|href|route|slug|icon|value|dataIndex|className|active|per_page|fontFamily|textAlign|textTransform|flexDirection|justifyContent|alignItems|alignSelf|whiteSpace|overflow|overflowY|overflowX|cursor|position|display|q|className|active|per_page';
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*'[^']*'`, 'g'), '');
       // ...and their array form, e.g. `pageKeys: ['warehouses', 'bins']`.
       expr = expr.replace(new RegExp(`\\b(${VARIANT_KEY}):\\s*\\[[^\\]]*\\]`, 'g'), '');

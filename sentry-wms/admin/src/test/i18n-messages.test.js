@@ -133,6 +133,9 @@ describe('message tables', () => {
     const untranslated = Object.keys(en)
       .filter((k) => k in vi && !SAME_ON_PURPOSE.has(k))
       .filter((k) => !SLUG_LIST.test(en[k]))
+      // A value with no letters outside its placeholders carries no
+      // language at all -- `{from} → {to}` is punctuation and holes.
+      .filter((k) => /[a-z]/i.test(en[k].replace(/\{\w+\}/g, '')))
       .filter((k) => en[k] === vi[k] && /[a-z]{3}/.test(en[k]))
       .map((k) => `${k}: ${en[k]}`);
     expect(untranslated).toEqual([]);

@@ -3,6 +3,19 @@
  */
 
 export const en = {
+  'rma.disposition': 'Disposition',
+  'rma.empty': 'No RMAs found',
+  'rma.noReturnLines': 'No return lines',
+  'rma.number': 'RMA',
+  'rma.pickDisposition': 'Pick a disposition warehouse and bin',
+  'rma.receivingClosed': 'RMA status is {status}; receiving is closed.',
+  'rma.returnLines': 'Return lines',
+  'rma.saveNote': 'Save note',
+  'rma.searchPlaceholder': 'Search by RMA number',
+  'rma.selectWarehouse': 'Select warehouse',
+  'rma.summary': 'Summary',
+  'rma.title': 'RMA {number}',
+  'rma.toReturn': 'To return',
   'rma.create': 'Create RMA',
   'rma.createFor': 'Create RMA for {so}',
   'rma.creating': 'Creating…',
@@ -16,6 +29,19 @@ export const en = {
 };
 
 export const vi = {
+  'rma.disposition': 'Xử lý hàng trả',
+  'rma.empty': 'Không tìm thấy phiếu trả hàng',
+  'rma.noReturnLines': 'Không có dòng trả hàng',
+  'rma.number': 'Phiếu trả',
+  'rma.pickDisposition': 'Chọn kho và ô để xử lý hàng trả',
+  'rma.receivingClosed': 'Phiếu trả đang ở trạng thái {status}; đã đóng nhận hàng.',
+  'rma.returnLines': 'Dòng trả hàng',
+  'rma.saveNote': 'Lưu ghi chú',
+  'rma.searchPlaceholder': 'Tìm theo số phiếu trả',
+  'rma.selectWarehouse': 'Chọn kho',
+  'rma.summary': 'Tóm tắt',
+  'rma.title': 'Phiếu trả {number}',
+  'rma.toReturn': 'Cần trả',
   'rma.create': 'Tạo phiếu trả',
   'rma.createFor': 'Tạo phiếu trả cho {so}',
   'rma.creating': 'Đang tạo…',
